@@ -21,6 +21,32 @@ import type {
 
 import { apiRequest } from '../../../transport';
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export const getDeclarePhotoUrl = () => {
 
 
@@ -34,26 +60,10 @@ export const getDeclarePhotoUrl = () => {
  */
 export const declarePhoto = async (declarePhotoRequest: DeclarePhotoRequest, options?: Parameters<typeof apiRequest>[1]): Promise<DeclaredPhotoResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<DeclaredPhotoResponse>(getDeclarePhotoUrl(),
+  return apiRequest<DeclaredPhotoResponse>(getDeclarePhotoUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(declarePhotoRequest)
+    ...jsonRequestOptions('POST', declarePhotoRequest, options?.headers)
   }
 );}
 
@@ -193,26 +203,10 @@ export const getLookupPhotosUrl = () => {
  */
 export const lookupPhotos = async (lookupPhotosRequest: LookupPhotosRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PhotoListResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PhotoListResponse>(getLookupPhotosUrl(),
+  return apiRequest<PhotoListResponse>(getLookupPhotosUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(lookupPhotosRequest)
+    ...jsonRequestOptions('POST', lookupPhotosRequest, options?.headers)
   }
 );}
 
@@ -330,26 +324,10 @@ export const getSetPhotoLocationUrl = (id: string,) => {
 export const setPhotoLocation = async (id: string,
     setPhotoLocationRequest: SetPhotoLocationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PhotoAssetDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<PhotoAssetDto>(getSetPhotoLocationUrl(id),
+  return apiRequest<PhotoAssetDto>(getSetPhotoLocationUrl(id),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(setPhotoLocationRequest)
+    ...jsonRequestOptions('PUT', setPhotoLocationRequest, options?.headers)
   }
 );}
 
@@ -390,26 +368,10 @@ export const getRelocatePhotosUrl = () => {
  */
 export const relocatePhotos = async (relocatePhotosRequest: RelocatePhotosRequest, options?: Parameters<typeof apiRequest>[1]): Promise<RelocatePhotosResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return apiRequest<RelocatePhotosResponse>(getRelocatePhotosUrl(),
+  return apiRequest<RelocatePhotosResponse>(getRelocatePhotosUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(relocatePhotosRequest)
+    ...jsonRequestOptions('POST', relocatePhotosRequest, options?.headers)
   }
 );}
 

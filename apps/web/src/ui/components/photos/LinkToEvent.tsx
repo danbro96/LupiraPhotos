@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useGetItem } from '@lupira/photos-api/query/cal';
 import { displayTitle } from '@danbro96/lupira-domain-events/itemLabels';
 import { undo } from '../../../state/undo';
