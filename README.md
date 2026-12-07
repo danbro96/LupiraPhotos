@@ -2,7 +2,7 @@
 
 Photo and video library client for the Lupira APIs: gallery, timeline, trash, links to calendar events, and camera-roll backup from the phone.
 
-- **`src/LupiraPhotosBff`** — .NET 10 BFF. Authentik OIDC (`lupira-photos` client, PKCE), tokens in an HttpOnly cookie session (`__Host-lupira-photos`), YARP proxy to photo-, cal- and geo-api over an allowlist (`exposed.json`). Mobile clients call it with a bearer (`aud=lupira-photos`). Serves the SPA from `wwwroot`.
+- **`src/LupiraPhotosBff`** — .NET 11 BFF. Authentik OIDC (`lupira-photos` client, PKCE), tokens in an HttpOnly cookie session (`__Host-lupira-photos`), YARP proxy to photo-, cal- and geo-api over an allowlist (`exposed.json`). Mobile clients call it with a bearer (`aud=lupira-photos`). Serves the SPA from `wwwroot`.
 - **`openapi/LupiraPhotosBff.json`** — the BFF's contract, written by every `dotnet build`.
 - **`apps/web`** — React + MUI SPA (Vite), built into the BFF's `wwwroot`.
 - **`apps/mobile`** — Expo app "Lupira Photos" (Android, `com.lupira.photos`): the gallery plus camera-roll backup.
