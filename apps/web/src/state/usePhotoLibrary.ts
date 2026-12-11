@@ -7,7 +7,7 @@ import { PHOTO_LINK } from '@danbro96/lupira-domain-photos/photoLinks';
 import { filterPhotos } from '@lupira/photos-domain/photoFilter';
 import { savedPlaceBbox } from '@lupira/photos-domain/savedPlaces';
 import type { ListPhotosParams, PhotoListItemDto } from '@lupira/photos-api/models';
-import { getListRelationEdgesQueryKey, listRelationEdges, useSearchItems } from '@lupira/photos-api/query/cal';
+import { useListRelationEdges, useSearchItems } from '@lupira/photos-api/query/cal';
 import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
 import { captureWindow, EVENT_CANDIDATE_LIMIT } from '@danbro96/lupira-domain-photos/photoWindow';
 import { useSavedPlaces } from './useGeoPlaces';
@@ -116,11 +116,7 @@ export function usePhotoStats() {
 /** photoId → the calendar items it's linked to, from one call. Powers the tile badge and the viewer's
  *  event list without a request per tile. */
 export function usePhotoEventLinks() {
-  const query = useQuery({
-    queryKey: getListRelationEdgesQueryKey({ toKind: PHOTO_LINK.toKind }),
-    queryFn: ({ signal }) => listRelationEdges({ toKind: PHOTO_LINK.toKind }, { signal }),
-    staleTime: 5 * 60_000,
-  });
+  const query = useListRelationEdges({ toKind: PHOTO_LINK.toKind }, { query: { staleTime: 5 * 60_000 } });
 
   return photoEventLinks(query.data ?? []);
 }
@@ -132,12 +128,7 @@ export function groupByDay(items: PhotoListItemDto[]): PhotoDay[] {
 }
 
 function useEventPhotoQuery(itemId: string) {
-  const edges = useQuery({
-    queryKey: getListRelationEdgesQueryKey({ toKind: PHOTO_LINK.toKind }),
-    queryFn: ({ signal }) => listRelationEdges({ toKind: PHOTO_LINK.toKind }, { signal }),
-    staleTime: 5 * 60_000,
-    enabled: !!itemId,
-  });
+  const edges = useListRelationEdges({ toKind: PHOTO_LINK.toKind }, { query: { staleTime: 5 * 60_000, enabled: !!itemId } });
   const ids = (edges.data ?? []).filter((e) => e.fromId === itemId).map((e) => e.toRef);
 
   const lookup = useQuery({
