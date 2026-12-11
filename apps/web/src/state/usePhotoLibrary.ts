@@ -8,7 +8,7 @@ import { filterPhotos } from '@lupira/photos-domain/photoFilter';
 import { savedPlaceBbox } from '@lupira/photos-domain/savedPlaces';
 import type { ListPhotosParams, PhotoListItemDto } from '@lupira/photos-api/models';
 import { getListRelationEdgesQueryKey, listRelationEdges, useSearchItems } from '@lupira/photos-api/query/cal';
-import { dayEndIso, dayStartIso } from '@danbro96/lupira-domain-core/time';
+import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
 import { captureWindow, EVENT_CANDIDATE_LIMIT } from '@danbro96/lupira-domain-photos/photoWindow';
 import { useSavedPlaces } from './useGeoPlaces';
 
@@ -59,8 +59,8 @@ export function usePhotoLibrary(filters: PhotoFilters) {
     located: filters.located === '' ? undefined : filters.located === 'true',
     place: filters.place || undefined,
     bbox: (nearPlace && savedPlaceBbox(nearPlace)) || undefined,
-    from: filters.from ? dayStartIso(filters.from) : undefined,
-    to: filters.to ? dayEndIso(filters.to) : undefined,
+    from: filters.from ? dayBounds(Temporal.PlainDate.from(filters.from)).start.toString() : undefined,
+    to: filters.to ? dayBounds(Temporal.PlainDate.from(filters.to)).end.toString() : undefined,
     trashed: filters.trashed === 'true' || undefined,
     limit: PHOTO_PAGE_SIZE,
   };
