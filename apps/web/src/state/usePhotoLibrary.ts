@@ -141,7 +141,7 @@ function useEventPhotoQuery(itemId: string) {
   const ids = (edges.data ?? []).filter((e) => e.fromId === itemId).map((e) => e.toRef);
 
   const lookup = useQuery({
-    queryKey: ['/photo-api/photos/lookup', ids],
+    queryKey: [...getListPhotosQueryKey(), 'lookup', ids],
     queryFn: ({ signal }) => lookupPhotos({ ids }, { signal }),
     enabled: ids.length > 0,
     staleTime: THUMB_SAFE_STALE_MS,

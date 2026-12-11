@@ -1,10 +1,10 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { createItemRelationsBatch, deleteItemRelationsBatch } from '@lupira/photos-api/query/cal';
-import { clearPhotoLocation, deletePhoto, emptyPhotoTrash, relocatePhotos, restorePhoto, trashPhoto } from '@lupira/photos-api/query/photo';
+import { useQueryClient } from '@tanstack/react-query';
+import { createItemRelationsBatch, deleteItemRelationsBatch, getListRelationEdgesQueryKey } from '@lupira/photos-api/query/cal';
+import { clearPhotoLocation, deletePhoto, emptyPhotoTrash, getListPhotosQueryKey, relocatePhotos, restorePhoto, trashPhoto } from '@lupira/photos-api/query/photo';
 import { PHOTO_LINK } from '@danbro96/lupira-domain-photos/photoLinks';
 import type { LocationState, RelocateTarget } from '@lupira/photos-domain/photoLocation';
 import { clearInParallel, REDERIVE_DELAYS_MS, relocateInChunks, undoRelocate } from './locationCalls';
-import { useInvalidatePhotos } from './useInvalidate';
 
 export type Outcome = { done: number; failed: number };
 
@@ -15,7 +15,11 @@ export type RelocateResult = Outcome & { applied: string[]; previous: LocationSt
  *  fetchers, not mutation hooks: an Undo fires from a snackbar after the component that offered it
  *  has unmounted. Trash and restore are one call per photo; links go in one call per event. */
 export function usePhotoActions() {
-  const invalidate = useInvalidatePhotos();
+  const queryClient = useQueryClient();
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: getListPhotosQueryKey().slice(0, 1) });
+    queryClient.invalidateQueries({ queryKey: getListRelationEdgesQueryKey() });
+  };
   const [pending, setPending] = useState(0);
 
   const track = <T extends Outcome>(run: () => Promise<T>): Promise<T> => trackPending(run, setPending, invalidate);

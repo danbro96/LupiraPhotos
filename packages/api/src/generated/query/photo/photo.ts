@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -39,7 +42,11 @@ import type {
   SetPhotoLocationRequest
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import {
+  getListRelationEdgesQueryKey
+} from '../cal/cal';
+
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -110,7 +117,7 @@ export const declarePhoto = async (declarePhotoRequest: DeclarePhotoRequest, opt
 export const getDeclarePhotoMutationKey = () => ['declarePhoto'] as const;
 
 export const getDeclarePhotoMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declarePhoto>>, TError,DeclarePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declarePhoto>>, TError,DeclarePhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof declarePhoto>>, TError,DeclarePhotoMutationVariables, TContext> => {
 
 const mutationKey = getDeclarePhotoMutationKey();
@@ -129,12 +136,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  declarePhoto(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof declarePhoto>>, variables: DeclarePhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeclarePhotoMutationResult = NonNullable<Awaited<ReturnType<typeof declarePhoto>>>
     export type DeclarePhotoMutationBody = DeclarePhotoRequest
@@ -143,14 +155,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Declare an asset (idempotent) and receive a presigned upload URL while bytes are pending. */
 export const useDeclarePhoto = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declarePhoto>>, TError,DeclarePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof declarePhoto>>, TError,DeclarePhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof declarePhoto>>,
         TError,
         DeclarePhotoMutationVariables,
         TContext
       > => {
-      return useMutation(getDeclarePhotoMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeclarePhotoMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListPhotosUrl = (params?: ListPhotosParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -187,7 +200,7 @@ export const listPhotos = async (params?: ListPhotosParams, options?: Parameters
 
 export const getListPhotosQueryKey = (params?: ListPhotosParams,) => {
     return [
-    `/photo-api/photos`, ...(params ? [params] : [])
+    'photo-api','photos', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -288,7 +301,7 @@ export const completePhotoUpload = async (id: string, options?: Parameters<typeo
 export const getCompletePhotoUploadMutationKey = () => ['completePhotoUpload'] as const;
 
 export const getCompletePhotoUploadMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePhotoUpload>>, TError,CompletePhotoUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePhotoUpload>>, TError,CompletePhotoUploadMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof completePhotoUpload>>, TError,CompletePhotoUploadMutationVariables, TContext> => {
 
 const mutationKey = getCompletePhotoUploadMutationKey();
@@ -307,12 +320,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  completePhotoUpload(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof completePhotoUpload>>, variables: CompletePhotoUploadMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CompletePhotoUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completePhotoUpload>>>
 
@@ -321,14 +339,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Verify the uploaded bytes and queue processing (idempotent). */
 export const useCompletePhotoUpload = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePhotoUpload>>, TError,CompletePhotoUploadMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePhotoUpload>>, TError,CompletePhotoUploadMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof completePhotoUpload>>,
         TError,
         CompletePhotoUploadMutationVariables,
         TContext
       > => {
-      return useMutation(getCompletePhotoUploadMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCompletePhotoUploadMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getReprocessPhotoUrl = (id: string,) => {
 
@@ -359,7 +378,7 @@ export const reprocessPhoto = async (id: string, options?: Parameters<typeof api
 export const getReprocessPhotoMutationKey = () => ['reprocessPhoto'] as const;
 
 export const getReprocessPhotoMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reprocessPhoto>>, TError,ReprocessPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reprocessPhoto>>, TError,ReprocessPhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof reprocessPhoto>>, TError,ReprocessPhotoMutationVariables, TContext> => {
 
 const mutationKey = getReprocessPhotoMutationKey();
@@ -378,12 +397,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  reprocessPhoto(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof reprocessPhoto>>, variables: ReprocessPhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ReprocessPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof reprocessPhoto>>>
 
@@ -392,14 +416,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Re-queue a Ready or Failed asset through the processing pipeline. */
 export const useReprocessPhoto = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reprocessPhoto>>, TError,ReprocessPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reprocessPhoto>>, TError,ReprocessPhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reprocessPhoto>>,
         TError,
         ReprocessPhotoMutationVariables,
         TContext
       > => {
-      return useMutation(getReprocessPhotoMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getReprocessPhotoMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getTrashPhotoUrl = (id: string,) => {
 
@@ -430,7 +455,7 @@ export const trashPhoto = async (id: string, options?: Parameters<typeof apiRequ
 export const getTrashPhotoMutationKey = () => ['trashPhoto'] as const;
 
 export const getTrashPhotoMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trashPhoto>>, TError,TrashPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trashPhoto>>, TError,TrashPhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof trashPhoto>>, TError,TrashPhotoMutationVariables, TContext> => {
 
 const mutationKey = getTrashPhotoMutationKey();
@@ -449,12 +474,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  trashPhoto(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof trashPhoto>>, variables: TrashPhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type TrashPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof trashPhoto>>>
 
@@ -463,14 +493,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Move an asset to the trash (idempotent). It keeps its bytes and status until restored or purged. */
 export const useTrashPhoto = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trashPhoto>>, TError,TrashPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof trashPhoto>>, TError,TrashPhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof trashPhoto>>,
         TError,
         TrashPhotoMutationVariables,
         TContext
       > => {
-      return useMutation(getTrashPhotoMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getTrashPhotoMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRestorePhotoUrl = (id: string,) => {
 
@@ -501,7 +532,7 @@ export const restorePhoto = async (id: string, options?: Parameters<typeof apiRe
 export const getRestorePhotoMutationKey = () => ['restorePhoto'] as const;
 
 export const getRestorePhotoMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restorePhoto>>, TError,RestorePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restorePhoto>>, TError,RestorePhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof restorePhoto>>, TError,RestorePhotoMutationVariables, TContext> => {
 
 const mutationKey = getRestorePhotoMutationKey();
@@ -520,12 +551,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  restorePhoto(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof restorePhoto>>, variables: RestorePhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RestorePhotoMutationResult = NonNullable<Awaited<ReturnType<typeof restorePhoto>>>
 
@@ -534,14 +570,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Take an asset back out of the trash (idempotent). */
 export const useRestorePhoto = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restorePhoto>>, TError,RestorePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof restorePhoto>>, TError,RestorePhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof restorePhoto>>,
         TError,
         RestorePhotoMutationVariables,
         TContext
       > => {
-      return useMutation(getRestorePhotoMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRestorePhotoMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getLookupPhotosUrl = () => {
 
@@ -572,7 +609,7 @@ export const lookupPhotos = async (lookupPhotosRequest: LookupPhotosRequest, opt
 export const getLookupPhotosMutationKey = () => ['lookupPhotos'] as const;
 
 export const getLookupPhotosMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext> => {
 
 const mutationKey = getLookupPhotosMutationKey();
@@ -591,12 +628,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  lookupPhotos(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof lookupPhotos>>, variables: LookupPhotosMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type LookupPhotosMutationResult = NonNullable<Awaited<ReturnType<typeof lookupPhotos>>>
     export type LookupPhotosMutationBody = LookupPhotosRequest
@@ -605,14 +647,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Hydrate up to 200 assets by id — turns relation references into renderable items. */
 export const useLookupPhotos = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPhotos>>, TError,LookupPhotosMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof lookupPhotos>>,
         TError,
         LookupPhotosMutationVariables,
         TContext
       > => {
-      return useMutation(getLookupPhotosMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getLookupPhotosMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getGetPhotoStatsUrl = () => {
 
@@ -642,7 +685,7 @@ export const getPhotoStats = async ( options?: Parameters<typeof apiRequest>[1])
 
 export const getGetPhotoStatsQueryKey = () => {
     return [
-    `/photo-api/photos/stats`
+    'photo-api','photos','stats'
     ] as const;
     }
 
@@ -749,7 +792,7 @@ export const listPhotoPlaces = async (params?: ListPhotoPlacesParams, options?: 
 
 export const getListPhotoPlacesQueryKey = (params?: ListPhotoPlacesParams,) => {
     return [
-    `/photo-api/photos/places`, ...(params ? [params] : [])
+    'photo-api','photos','places', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -849,7 +892,7 @@ export const getPhoto = async (id: string, options?: Parameters<typeof apiReques
 
 export const getGetPhotoQueryKey = (id: string,) => {
     return [
-    `/photo-api/photos/${id}`
+    'photo-api','photos',id
     ] as const;
     }
 
@@ -950,7 +993,7 @@ export const deletePhoto = async (id: string, options?: Parameters<typeof apiReq
 export const getDeletePhotoMutationKey = () => ['deletePhoto'] as const;
 
 export const getDeletePhotoMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhoto>>, TError,DeletePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhoto>>, TError,DeletePhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deletePhoto>>, TError,DeletePhotoMutationVariables, TContext> => {
 
 const mutationKey = getDeletePhotoMutationKey();
@@ -969,12 +1012,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  deletePhoto(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof deletePhoto>>, variables: DeletePhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeletePhotoMutationResult = NonNullable<Awaited<ReturnType<typeof deletePhoto>>>
 
@@ -983,14 +1031,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Delete an asset permanently, trashed or not: objects first, then the document. */
 export const useDeletePhoto = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhoto>>, TError,DeletePhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhoto>>, TError,DeletePhotoMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deletePhoto>>,
         TError,
         DeletePhotoMutationVariables,
         TContext
       > => {
-      return useMutation(getDeletePhotoMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeletePhotoMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getSetPhotoLocationUrl = (id: string,) => {
 
@@ -1022,7 +1071,7 @@ export const setPhotoLocation = async (id: string,
 export const getSetPhotoLocationMutationKey = () => ['setPhotoLocation'] as const;
 
 export const getSetPhotoLocationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext> => {
 
 const mutationKey = getSetPhotoLocationMutationKey();
@@ -1041,12 +1090,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  setPhotoLocation(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof setPhotoLocation>>, variables: SetPhotoLocationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type SetPhotoLocationMutationResult = NonNullable<Awaited<ReturnType<typeof setPhotoLocation>>>
     export type SetPhotoLocationMutationBody = SetPhotoLocationRequest
@@ -1055,14 +1109,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Hand-set the location; outranks the file's own GPS and survives reprocessing. */
 export const useSetPhotoLocation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof setPhotoLocation>>,
         TError,
         SetPhotoLocationMutationVariables,
         TContext
       > => {
-      return useMutation(getSetPhotoLocationMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getSetPhotoLocationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getClearPhotoLocationUrl = (id: string,) => {
 
@@ -1093,7 +1148,7 @@ export const clearPhotoLocation = async (id: string, options?: Parameters<typeof
 export const getClearPhotoLocationMutationKey = () => ['clearPhotoLocation'] as const;
 
 export const getClearPhotoLocationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearPhotoLocation>>, TError,ClearPhotoLocationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearPhotoLocation>>, TError,ClearPhotoLocationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof clearPhotoLocation>>, TError,ClearPhotoLocationMutationVariables, TContext> => {
 
 const mutationKey = getClearPhotoLocationMutationKey();
@@ -1112,12 +1167,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  clearPhotoLocation(id,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof clearPhotoLocation>>, variables: ClearPhotoLocationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type ClearPhotoLocationMutationResult = NonNullable<Awaited<ReturnType<typeof clearPhotoLocation>>>
 
@@ -1126,14 +1186,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Drop a hand-set location and re-queue the asset so its geotag is re-derived (idempotent). */
 export const useClearPhotoLocation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearPhotoLocation>>, TError,ClearPhotoLocationMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearPhotoLocation>>, TError,ClearPhotoLocationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof clearPhotoLocation>>,
         TError,
         ClearPhotoLocationMutationVariables,
         TContext
       > => {
-      return useMutation(getClearPhotoLocationMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getClearPhotoLocationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getRelocatePhotosUrl = () => {
 
@@ -1164,7 +1225,7 @@ export const relocatePhotos = async (relocatePhotosRequest: RelocatePhotosReques
 export const getRelocatePhotosMutationKey = () => ['relocatePhotos'] as const;
 
 export const getRelocatePhotosMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof relocatePhotos>>, TError,RelocatePhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof relocatePhotos>>, TError,RelocatePhotosMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof relocatePhotos>>, TError,RelocatePhotosMutationVariables, TContext> => {
 
 const mutationKey = getRelocatePhotosMutationKey();
@@ -1183,12 +1244,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  relocatePhotos(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof relocatePhotos>>, variables: RelocatePhotosMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type RelocatePhotosMutationResult = NonNullable<Awaited<ReturnType<typeof relocatePhotos>>>
     export type RelocatePhotosMutationBody = RelocatePhotosRequest
@@ -1197,14 +1263,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Hand-set one location on every asset a selector matches (ids, or a time window narrowed by camera and current coordinate). dryRun previews. */
 export const useRelocatePhotos = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof relocatePhotos>>, TError,RelocatePhotosMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof relocatePhotos>>, TError,RelocatePhotosMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof relocatePhotos>>,
         TError,
         RelocatePhotosMutationVariables,
         TContext
       > => {
-      return useMutation(getRelocatePhotosMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getRelocatePhotosMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getEmptyPhotoTrashUrl = () => {
 
@@ -1235,7 +1302,7 @@ export const emptyPhotoTrash = async ( options?: Parameters<typeof apiRequest>[1
 export const getEmptyPhotoTrashMutationKey = () => ['emptyPhotoTrash'] as const;
 
 export const getEmptyPhotoTrashMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emptyPhotoTrash>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emptyPhotoTrash>>, TError,void, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof emptyPhotoTrash>>, TError,void, TContext> => {
 
 const mutationKey = getEmptyPhotoTrashMutationKey();
@@ -1254,12 +1321,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  emptyPhotoTrash(requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof emptyPhotoTrash>>, variables: void, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type EmptyPhotoTrashMutationResult = NonNullable<Awaited<ReturnType<typeof emptyPhotoTrash>>>
 
@@ -1268,12 +1340,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Permanently delete every trashed asset. */
 export const useEmptyPhotoTrash = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emptyPhotoTrash>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof emptyPhotoTrash>>, TError,void, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof emptyPhotoTrash>>,
         TError,
         void,
         TContext
       > => {
-      return useMutation(getEmptyPhotoTrashMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getEmptyPhotoTrashMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }

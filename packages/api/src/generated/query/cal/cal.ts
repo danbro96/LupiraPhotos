@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -34,7 +37,7 @@ import type {
   SearchItemsParams
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -111,7 +114,7 @@ export const searchItems = async (params?: SearchItemsParams, options?: Paramete
 
 export const getSearchItemsQueryKey = (params?: SearchItemsParams,) => {
     return [
-    `/api/items`, ...(params ? [params] : [])
+    'api','items', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -211,7 +214,7 @@ export const getItem = async (id: string, options?: Parameters<typeof apiRequest
 
 export const getGetItemQueryKey = (id: string,) => {
     return [
-    `/api/items/${id}`
+    'api','items',id
     ] as const;
     }
 
@@ -313,7 +316,7 @@ export const createItemRelationsBatch = async (id: string,
 export const getCreateItemRelationsBatchMutationKey = () => ['createItemRelationsBatch'] as const;
 
 export const getCreateItemRelationsBatchMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelationsBatch>>, TError,CreateItemRelationsBatchMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelationsBatch>>, TError,CreateItemRelationsBatchMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createItemRelationsBatch>>, TError,CreateItemRelationsBatchMutationVariables, TContext> => {
 
 const mutationKey = getCreateItemRelationsBatchMutationKey();
@@ -332,12 +335,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  createItemRelationsBatch(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof createItemRelationsBatch>>, variables: CreateItemRelationsBatchMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getSearchItemsQueryKey(), ['api','items'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type CreateItemRelationsBatchMutationResult = NonNullable<Awaited<ReturnType<typeof createItemRelationsBatch>>>
     export type CreateItemRelationsBatchMutationBody = CreateRelationsBatchRequest
@@ -346,14 +354,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Link many references of one kind to an item at once (idempotent per reference) — e.g. an album's photos to its event. */
 export const useCreateItemRelationsBatch = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelationsBatch>>, TError,CreateItemRelationsBatchMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItemRelationsBatch>>, TError,CreateItemRelationsBatchMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createItemRelationsBatch>>,
         TError,
         CreateItemRelationsBatchMutationVariables,
         TContext
       > => {
-      return useMutation(getCreateItemRelationsBatchMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getCreateItemRelationsBatchMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getDeleteItemRelationsBatchUrl = (id: string,) => {
 
@@ -385,7 +394,7 @@ export const deleteItemRelationsBatch = async (id: string,
 export const getDeleteItemRelationsBatchMutationKey = () => ['deleteItemRelationsBatch'] as const;
 
 export const getDeleteItemRelationsBatchMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItemRelationsBatch>>, TError,DeleteItemRelationsBatchMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItemRelationsBatch>>, TError,DeleteItemRelationsBatchMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteItemRelationsBatch>>, TError,DeleteItemRelationsBatchMutationVariables, TContext> => {
 
 const mutationKey = getDeleteItemRelationsBatchMutationKey();
@@ -404,12 +413,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  deleteItemRelationsBatch(id,data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof deleteItemRelationsBatch>>, variables: DeleteItemRelationsBatchMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getSearchItemsQueryKey(), ['api','items'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type DeleteItemRelationsBatchMutationResult = NonNullable<Awaited<ReturnType<typeof deleteItemRelationsBatch>>>
     export type DeleteItemRelationsBatchMutationBody = DeleteRelationsBatchRequest
@@ -418,14 +432,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Unlink many references of one kind from an item at once (idempotent: references with no matching edge are ignored). */
 export const useDeleteItemRelationsBatch = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItemRelationsBatch>>, TError,DeleteItemRelationsBatchMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteItemRelationsBatch>>, TError,DeleteItemRelationsBatchMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteItemRelationsBatch>>,
         TError,
         DeleteItemRelationsBatchMutationVariables,
         TContext
       > => {
-      return useMutation(getDeleteItemRelationsBatchMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getDeleteItemRelationsBatchMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getListRelationEdgesUrl = (params: ListRelationEdgesParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -462,7 +477,7 @@ export const listRelationEdges = async (params: ListRelationEdgesParams, options
 
 export const getListRelationEdgesQueryKey = (params?: ListRelationEdgesParams,) => {
     return [
-    `/api/relations/edges`, ...(params ? [params] : [])
+    'api','relations','edges', ...(params ? [params] : [])
     ] as const;
     }
 

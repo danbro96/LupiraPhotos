@@ -17,7 +17,6 @@ import { friendlyPlace } from '@lupira/photos-domain/savedPlaces';
 import { PHOTO_TEXT } from '@danbro96/lupira-domain-photos/photoLinks';
 import { SCRIM } from '@danbro96/lupira-tokens-core/color';
 import { useSavedPlaces } from '../../../state/useGeoPlaces';
-import { useInvalidatePhotos } from '../../../state/useInvalidate';
 import { undo } from '../../../state/undo';
 import { usePhotoActions } from '../../../state/usePhotoActions';
 import { useIsPhone } from '../../hooks/useIsPhone';
@@ -48,7 +47,6 @@ export function PhotoViewer({ photoId, siblings, hasMore, onLoadMore, onClose, o
   const { data: photo, isLoading } = useGetPhoto(photoId);
   const actions = usePhotoActions();
   const reprocess = useReprocessPhoto();
-  const invalidate = useInvalidatePhotos();
   const showSnack = useSnackbar();
   const isPhone = useIsPhone();
   const [infoOpen, setInfoOpen] = useState(!isPhone);
@@ -114,7 +112,7 @@ export function PhotoViewer({ photoId, siblings, hasMore, onLoadMore, onClose, o
 
   const onReprocess = () =>
     reprocess.mutate({ id: photoId }, {
-      onSuccess: () => { showSnack('Queued for reprocessing', 'success'); invalidate(); },
+      onSuccess: () => showSnack('Queued for reprocessing', 'success'),
       onError: (e) => showSnack(e instanceof Error ? e.message : 'Could not queue the photo'),
     });
 

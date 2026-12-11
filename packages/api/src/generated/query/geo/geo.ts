@@ -5,14 +5,17 @@
  * OpenAPI spec version: v1
  */
 import {
+  matchQuery,
   useMutation,
-  useQuery
+  useQuery,
+  useQueryClient
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -35,7 +38,7 @@ import type {
   SuggestPlacesParams
 } from '../../models';
 
-import { apiRequest } from '../../../transport';
+import { apiRequest } from '@danbro96/lupira-http/transport';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -112,7 +115,7 @@ export const suggestPlaces = async (params: SuggestPlacesParams, options?: Param
 
 export const getSuggestPlacesQueryKey = (params?: SuggestPlacesParams,) => {
     return [
-    `/geo-api/places/suggest`, ...(params ? [params] : [])
+    'geo-api','places','suggest', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -212,7 +215,7 @@ export const getPlace = async (id: string, options?: Parameters<typeof apiReques
 
 export const getGetPlaceQueryKey = (id: string,) => {
     return [
-    `/geo-api/places/${id}`
+    'geo-api','places',id
     ] as const;
     }
 
@@ -313,7 +316,7 @@ export const lookupPlaces = async (lookupPlacesRequest: LookupPlacesRequest, opt
 export const getLookupPlacesMutationKey = () => ['lookupPlaces'] as const;
 
 export const getLookupPlacesMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPlaces>>, TError,LookupPlacesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPlaces>>, TError,LookupPlacesMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
 ): UseMutationOptions<Awaited<ReturnType<typeof lookupPlaces>>, TError,LookupPlacesMutationVariables, TContext> => {
 
 const mutationKey = getLookupPlacesMutationKey();
@@ -332,12 +335,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
           return  lookupPlaces(data,requestOptions)
         }
 
+  const onSuccess = (data: Awaited<ReturnType<typeof lookupPlaces>>, variables: LookupPlacesMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
+        if (!options?.skipInvalidation) {
+        queryClient.invalidateQueries({ predicate: (query) => [getSuggestPlacesQueryKey(), ['geo-api','places'], getForwardGeocodeQueryKey(), getListSavedPlacesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        }
+        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
+      };
 
 
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { ...mutationOptions, mutationFn, onSuccess }}
 
     export type LookupPlacesMutationResult = NonNullable<Awaited<ReturnType<typeof lookupPlaces>>>
     export type LookupPlacesMutationBody = LookupPlacesRequest
@@ -346,14 +354,15 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /** @summary Bulk get-by-ids (max 200) — hydrate stored place ids into coordinates in one call. Responses align index-for-index; a null place means unknown or deleted, a merged id returns the survivor. Containment is omitted (use GET /places/{id} for detail). */
 export const useLookupPlaces = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPlaces>>, TError,LookupPlacesMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lookupPlaces>>, TError,LookupPlacesMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof lookupPlaces>>,
         TError,
         LookupPlacesMutationVariables,
         TContext
       > => {
-      return useMutation(getLookupPlacesMutationOptions(options), queryClient);
+      const backupQueryClient = useQueryClient();
+      return useMutation(getLookupPlacesMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getForwardGeocodeUrl = (params: ForwardGeocodeParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -390,7 +399,7 @@ export const forwardGeocode = async (params: ForwardGeocodeParams, options?: Par
 
 export const getForwardGeocodeQueryKey = (params?: ForwardGeocodeParams,) => {
     return [
-    `/geo-api/geocode/forward`, ...(params ? [params] : [])
+    'geo-api','geocode','forward', ...(params ? [params] : [])
     ] as const;
     }
 
@@ -490,7 +499,7 @@ export const listSavedPlaces = async ( options?: Parameters<typeof apiRequest>[1
 
 export const getListSavedPlacesQueryKey = () => {
     return [
-    `/geo-api/me/places`
+    'geo-api','me','places'
     ] as const;
     }
 

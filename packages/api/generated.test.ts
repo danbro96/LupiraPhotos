@@ -12,11 +12,26 @@ function walk(dir: string): string[] {
 }
 
 const queryFiles = walk(join(root, 'query'));
+// A key is its path as split segments; path parameters read as `{}`.
 const keys = queryFiles.flatMap((f) =>
-  [...readFileSync(f, 'utf8').matchAll(/^\s+`(\/[^`]*)`/gm)].map((m) => m[1]),
+  [...readFileSync(f, 'utf8').matchAll(/return \[\s*([\s\S]*?)\s*\] as const/g)].map(
+    (m) =>
+      '/' +
+      m[1]
+        .split('...')[0]
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((t) => t.match(/^'(.*)'$/)?.[1] ?? '{}')
+        .join('/'),
+  ),
 );
 
 describe('generated client', () => {
+  it('has keys to check', () => {
+    expect(keys.length).toBeGreaterThan(10);
+  });
+
   it('has no duplicate react-query keys', () => {
     const dupes = keys.filter((k, i) => keys.indexOf(k) !== i);
     expect([...new Set(dupes)]).toEqual([]);

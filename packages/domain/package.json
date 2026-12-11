@@ -13,10 +13,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@danbro96/lupira-domain-core": "0.1.0",
+    "@danbro96/lupira-domain-core": "0.1.1",
     "@danbro96/lupira-domain-places": "0.3.0"
   },
   "devDependencies": {
-    "@danbro96/lupira-config-eslint": "0.4.1"
+    "@danbro96/lupira-config-eslint": "0.5.0"
   }
 }
