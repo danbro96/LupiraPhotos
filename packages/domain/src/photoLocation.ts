@@ -10,22 +10,25 @@ export interface LocationState {
   latitude?: number | null;
   longitude?: number | null;
   placeLabel?: string | null;
-  geotagSource: 'None' | 'ExifGps' | 'LocationHistory' | 'Folder' | 'Manual' | (string & {});
+  geotagSource: 'None' | 'ExifGps' | 'LocationHistory' | 'NearbyPhotos' | 'Folder' | 'Manual' | (string & {});
+  locationCertainty: 'Exact' | 'Likely' | 'Approximate' | (string & {}) | null;
+  locationUncertaintyM?: number | null;
 }
 
 export interface RelocateTarget {
   latitude: number;
   longitude: number;
   label: string;
+  uncertaintyM?: number;
 }
 
-const isMeasured = (item: LocationState) => item.geotagSource === 'ExifGps' || item.geotagSource === 'LocationHistory';
+const isMeasured = (item: LocationState) => item.locationCertainty === 'Exact';
 
 export function measuredCount(items: readonly LocationState[]): number {
   return items.filter(isMeasured).length;
 }
 
-/** Relocating overwrites a measured fix, so the caller asks first. */
+/** Relocating overwrites an exact position, so the caller asks first. */
 export function needsOverwriteConfirm(items: readonly LocationState[]): boolean {
   return items.some(isMeasured);
 }
@@ -49,10 +52,11 @@ export function planUndo(
       continue;
     }
     const label = item.placeLabel || formatCoords(latitude, longitude) || '';
-    const key = `${latitude}|${longitude}|${label}`;
+    const uncertaintyM = item.locationUncertaintyM ?? undefined;
+    const key = `${latitude}|${longitude}|${label}|${uncertaintyM}`;
     const group = groups.get(key);
     if (group) group.ids.push(item.id);
-    else groups.set(key, { target: { latitude, longitude, label }, ids: [item.id] });
+    else groups.set(key, { target: { latitude, longitude, label, uncertaintyM }, ids: [item.id] });
   }
   return { clear, restore: [...groups.values()] };
 }

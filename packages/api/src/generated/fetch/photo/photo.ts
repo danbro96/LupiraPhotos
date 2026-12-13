@@ -83,7 +83,7 @@ export const getListPhotosUrl = (params?: ListPhotosParams,) => {
 }
 
 /**
- * @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash.
+ * @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash.
  */
 export const listPhotos = async (params?: ListPhotosParams, options?: Parameters<typeof apiRequest>[1]): Promise<PhotoListResponse> => {
 
@@ -219,7 +219,7 @@ export const getGetPhotoStatsUrl = () => {
 }
 
 /**
- * @summary Library totals and counts by kind, status, geotag source and month.
+ * @summary Library totals and counts by kind, status, geotag source, location certainty and month.
  */
 export const getPhotoStats = async ( options?: Parameters<typeof apiRequest>[1]): Promise<PhotoStats> => {
 

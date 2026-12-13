@@ -180,7 +180,7 @@ export const useDeclarePhoto = <TError = ProblemDetails,
 }
 
 /**
- * @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash.
+ * @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash.
  */
 export const listPhotos = async (params?: ListPhotosParams, options?: Parameters<typeof apiRequest>[1]): Promise<PhotoListResponse> => {
 
@@ -226,7 +226,7 @@ export type ListPhotosQueryResult = NonNullable<Awaited<ReturnType<typeof listPh
 export type ListPhotosQueryError = ProblemDetails
 
 
-/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash. */
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
 export function useListPhotos<TData = Awaited<ReturnType<typeof listPhotos>>, TError = ProblemDetails>(
  params: undefined |  ListPhotosParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -237,7 +237,7 @@ export function useListPhotos<TData = Awaited<ReturnType<typeof listPhotos>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash. */
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
 export function useListPhotos<TData = Awaited<ReturnType<typeof listPhotos>>, TError = ProblemDetails>(
  params?: ListPhotosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -248,12 +248,12 @@ export function useListPhotos<TData = Awaited<ReturnType<typeof listPhotos>>, TE
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash. */
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
 export function useListPhotos<TData = Awaited<ReturnType<typeof listPhotos>>, TError = ProblemDetails>(
  params?: ListPhotosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash. */
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
 export function useListPhotos<TData = Awaited<ReturnType<typeof listPhotos>>, TError = ProblemDetails>(
  params?: ListPhotosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
@@ -665,7 +665,7 @@ export const useLookupPhotos = <TError = ProblemDetails,
 }
 
 /**
- * @summary Library totals and counts by kind, status, geotag source and month.
+ * @summary Library totals and counts by kind, status, geotag source, location certainty and month.
  */
 export const getPhotoStats = async ( options?: Parameters<typeof apiRequest>[1]): Promise<PhotoStats> => {
 
@@ -711,7 +711,7 @@ export type GetPhotoStatsQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetPhotoStatsQueryError = ProblemDetails
 
 
-/** @summary Library totals and counts by kind, status, geotag source and month. */
+/** @summary Library totals and counts by kind, status, geotag source, location certainty and month. */
 export function useGetPhotoStats<TData = Awaited<ReturnType<typeof getPhotoStats>>, TError = ProblemDetails>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhotoStats>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -722,7 +722,7 @@ export function useGetPhotoStats<TData = Awaited<ReturnType<typeof getPhotoStats
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Library totals and counts by kind, status, geotag source and month. */
+/** @summary Library totals and counts by kind, status, geotag source, location certainty and month. */
 export function useGetPhotoStats<TData = Awaited<ReturnType<typeof getPhotoStats>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhotoStats>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -733,12 +733,12 @@ export function useGetPhotoStats<TData = Awaited<ReturnType<typeof getPhotoStats
       >, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Library totals and counts by kind, status, geotag source and month. */
+/** @summary Library totals and counts by kind, status, geotag source, location certainty and month. */
 export function useGetPhotoStats<TData = Awaited<ReturnType<typeof getPhotoStats>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhotoStats>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Library totals and counts by kind, status, geotag source and month. */
+/** @summary Library totals and counts by kind, status, geotag source, location certainty and month. */
 export function useGetPhotoStats<TData = Awaited<ReturnType<typeof getPhotoStats>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhotoStats>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient

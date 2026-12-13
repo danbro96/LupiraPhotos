@@ -114,6 +114,8 @@ export function PhotoFiltersSheet({ filters, timeline, eventTitle, onChange, onD
               {/* The only way to see photos the map can't show at all. */}
               <Chip compact selected={filters.located === false} showSelectedCheck
                 onPress={() => toggleLocated(false)}>No location</Chip>
+              <Chip compact selected={filters.certainty === 'Approximate'} showSelectedCheck
+                onPress={() => toggle('certainty', 'Approximate')}>Approximate location</Chip>
               <Chip compact icon={ICONS.place} onPress={() => setPlacesOpen(true)}>Places…</Chip>
             </View>
 

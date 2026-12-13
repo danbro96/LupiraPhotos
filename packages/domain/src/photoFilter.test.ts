@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { filterPhotos, photoEmptyText } from './photoFilter';
 
-const photo = (id: string, takenAt: string, extra: Partial<{ kind: string; status: string; latitude: number | null; placeLabel: string | null }> = {}) =>
-  ({ id, takenAt, kind: 'Photo', status: 'Ready', latitude: null, placeLabel: null, ...extra });
+const photo = (id: string, takenAt: string, extra: Partial<{ kind: string; status: string; latitude: number | null; placeLabel: string | null; locationCertainty: string | null }> = {}) =>
+  ({ id, takenAt, kind: 'Photo', status: 'Ready', latitude: null, placeLabel: null, locationCertainty: null, ...extra });
 
 describe('filterPhotos', () => {
   const items = [
-    photo('a', '2025-07-01T10:00:00Z', { placeLabel: 'Stockholm', latitude: 59.3 }),
+    photo('a', '2025-07-01T10:00:00Z', { placeLabel: 'Stockholm', latitude: 59.3, locationCertainty: 'Approximate' }),
     photo('b', '2025-07-03T10:00:00Z', { kind: 'Video' }),
     photo('c', '2025-07-02T10:00:00Z', { status: 'Duplicate' }),
     photo('d', '2025-07-04T10:00:00Z', { status: 'Failed' }),
@@ -30,6 +30,8 @@ describe('filterPhotos', () => {
     expect(ids(filterPhotos(items, { sort: 'TakenAtDesc', located: true }))).toEqual(['a']);
     expect(ids(filterPhotos(items, { sort: 'TakenAtDesc', located: false }))).toEqual(['d', 'b']);
     expect(ids(filterPhotos(items, { sort: 'TakenAtDesc', place: ' stock ' }))).toEqual(['a']);
+    expect(ids(filterPhotos(items, { sort: 'TakenAtDesc', certainty: 'Approximate' }))).toEqual(['a']);
+    expect(ids(filterPhotos(items, { sort: 'TakenAtDesc', certainty: 'Likely' }))).toEqual([]);
   });
 
   it('keeps both instant bounds inclusive', () => {
@@ -43,6 +45,7 @@ describe('photoEmptyText', () => {
     expect(photoEmptyText({ event: 'e1' })).toBe('No photos linked to this event yet.');
     expect(photoEmptyText({ event: 'e1', kind: 'Video' })).toBe('No photos match these filters.');
     expect(photoEmptyText({ located: false })).toBe('No photos match these filters.');
+    expect(photoEmptyText({ certainty: 'Approximate' })).toBe('No photos match these filters.');
     expect(photoEmptyText({ trashed: true, event: 'e1' })).toBe('Trash is empty.');
     expect(photoEmptyText({})).toBe('No photos yet.');
   });

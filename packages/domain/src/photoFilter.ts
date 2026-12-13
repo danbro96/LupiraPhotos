@@ -8,6 +8,7 @@ export interface PhotoFilterable {
   takenAt: string;
   latitude?: number | null;
   placeLabel?: string | null;
+  locationCertainty?: string | null;
 }
 
 export interface PhotoCriteria {
@@ -15,6 +16,7 @@ export interface PhotoCriteria {
   kind?: string;
   status?: string;
   located?: boolean;
+  certainty?: string;
   place?: string;
   fromIso?: string;
   toIso?: string;
@@ -28,6 +30,7 @@ export function filterPhotos<T extends PhotoFilterable>(items: readonly T[], c: 
     if (c.kind && p.kind !== c.kind) return false;
     if (c.status ? p.status !== c.status : p.status === 'Duplicate') return false;
     if (c.located !== undefined && (p.latitude != null) !== c.located) return false;
+    if (c.certainty && p.locationCertainty !== c.certainty) return false;
     if (place && !p.placeLabel?.toLocaleLowerCase().includes(place)) return false;
     const t = Date.parse(p.takenAt);
     return t >= from && t <= to;
@@ -40,10 +43,10 @@ export function filterPhotos<T extends PhotoFilterable>(items: readonly T[], c: 
  *  filters it is just one more constraint. `located: false` (the unplaced photos) is a filter too. */
 export function photoEmptyText(f: {
   trashed?: boolean; event?: string | null; kind?: string | null; located?: boolean | null;
-  place?: string | null; status?: string | null; from?: string | null;
+  certainty?: string | null; place?: string | null; status?: string | null; from?: string | null;
 }): string {
   if (f.trashed) return 'Trash is empty.';
-  const others = !!f.kind || f.located != null || !!f.place || !!f.status || !!f.from;
+  const others = !!f.kind || f.located != null || !!f.certainty || !!f.place || !!f.status || !!f.from;
   if (f.event && !others) return 'No photos linked to this event yet.';
   return f.event || others ? 'No photos match these filters.' : 'No photos yet.';
 }

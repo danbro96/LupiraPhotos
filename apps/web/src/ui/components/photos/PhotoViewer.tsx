@@ -12,7 +12,7 @@ import { fmtDateTime } from '@danbro96/lupira-domain-core/time';
 import { useGetPhoto, useReprocessPhoto } from '@lupira/photos-api/query/photo';
 import { formatCoords } from '@danbro96/lupira-domain-places/places';
 import type { PhotoListItemDto } from '@lupira/photos-api/models';
-import { fmtBytes, fmtDimensions, fmtDuration, geotagLabel, gpsRejectionLabel, inTrashLine, originalIsViewable, purgeWarning } from '@lupira/photos-domain/photoFormat';
+import { certaintyLine, fmtBytes, fmtDimensions, fmtDuration, geotagLabel, gpsRejectionLabel, inTrashLine, originalIsViewable, purgeWarning } from '@lupira/photos-domain/photoFormat';
 import { friendlyPlace } from '@lupira/photos-domain/savedPlaces';
 import { PHOTO_TEXT } from '@danbro96/lupira-domain-photos/photoLinks';
 import { SCRIM } from '@danbro96/lupira-tokens-core/color';
@@ -210,6 +210,11 @@ export function PhotoViewer({ photoId, siblings, hasMore, onLoadMore, onClose, o
                       <Typography variant="caption" sx={{ color: 'text.subtle' }}>
                         {geotagLabel(photo.geotagSource)}
                       </Typography>
+                      {certaintyLine(photo) && (
+                        <Typography variant="caption" sx={{ display: 'block', color: 'text.subtle' }}>
+                          {certaintyLine(photo)}
+                        </Typography>
+                      )}
                       <Box>
                         <Button
                           size="small"

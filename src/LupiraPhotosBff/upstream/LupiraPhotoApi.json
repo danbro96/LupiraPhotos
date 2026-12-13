@@ -111,7 +111,7 @@
         "tags": [
           "Photos"
         ],
-        "summary": "List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. trashed=true lists only the trash.",
+        "summary": "List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash.",
         "operationId": "ListPhotos",
         "parameters": [
           {
@@ -156,6 +156,13 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "certainty",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LocationCertainty"
             }
           },
           {
@@ -270,8 +277,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -280,8 +287,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -337,8 +344,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -347,8 +354,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -404,8 +411,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -414,8 +421,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -471,8 +478,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -481,8 +488,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -570,7 +577,7 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Library totals and counts by kind, status, geotag source and month.",
+        "summary": "Library totals and counts by kind, status, geotag source, location certainty and month.",
         "operationId": "GetPhotoStats",
         "responses": {
           "200": {
@@ -811,7 +818,7 @@
         "tags": [
           "Photos"
         ],
-        "summary": "Measured-location Ready photos per ~100 m cell with their distinct UTC days, most days first.",
+        "summary": "Ready photos with an exact or likely position per ~100 m cell with their distinct UTC days, most days first.",
         "operationId": "GetPhotoDensity",
         "parameters": [
           {
@@ -902,8 +909,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -912,8 +919,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -977,8 +984,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -987,8 +994,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1035,8 +1042,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1045,8 +1052,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1112,8 +1119,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1122,8 +1129,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1177,8 +1184,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1187,8 +1194,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1310,8 +1317,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1320,8 +1327,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1375,8 +1382,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1385,8 +1392,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1525,6 +1532,62 @@
         ]
       }
     },
+    "/photos/history-geotags/reprocess": {
+      "post": {
+        "tags": [
+          "Photos"
+        ],
+        "summary": "Re-derive the location of photos placed from location history or nearby photos (e.g. after location data was repaired). Lists them; apply re-derives them.",
+        "operationId": "ReprocessHistoryGeotags",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReprocessHistoryGeotagsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReprocessHistoryGeotagsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/photos/{id}/gps-rejection": {
       "delete": {
         "tags": [
@@ -1554,8 +1617,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1564,8 +1627,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1838,7 +1901,8 @@
           "ExifGps",
           "LocationHistory",
           "Folder",
-          "Manual"
+          "Manual",
+          "NearbyPhotos"
         ]
       },
       "GpsCoordinateDto": {
@@ -2059,6 +2123,37 @@
         },
         "description": "Counts over everything scanned; List&lt;GpsSpikeDto&gt; GpsSweepResponse.Spikes and List&lt;GpsRepeatDto&gt; GpsSweepResponse.Repeats are capped samples."
       },
+      "HistoryGeotagItemDto": {
+        "required": [
+          "id",
+          "takenAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "takenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "placeLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A photo placed from location history or nearby photos, with the place it holds before re-deriving."
+      },
+      "LocationCertainty": {
+        "enum": [
+          "Exact",
+          "Likely",
+          "Approximate"
+        ]
+      },
       "LookupPhotosRequest": {
         "required": [
           "ids"
@@ -2176,6 +2271,9 @@
           "status",
           "takenAt",
           "geotagSource",
+          "locationCertainty",
+          "locationUncertaintyM",
+          "locationEvidenceOffsetS",
           "contentType",
           "sizeBytes",
           "createdAt",
@@ -2213,6 +2311,33 @@
           },
           "geotagSource": {
             "$ref": "#/components/schemas/GeotagSource"
+          },
+          "locationCertainty": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How well the position is known; null without one.",
+                "$ref": "#/components/schemas/LocationCertainty"
+              }
+            ]
+          },
+          "locationUncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius the true spot likely lies within, when known.",
+            "format": "double"
+          },
+          "locationEvidenceOffsetS": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Seconds between the capture and the evidence a derived position rests on.",
+            "format": "double"
           },
           "placeLabel": {
             "type": [
@@ -2396,6 +2521,9 @@
           "status",
           "takenAt",
           "geotagSource",
+          "locationCertainty",
+          "locationUncertaintyM",
+          "locationEvidenceOffsetS",
           "contentType",
           "sizeBytes",
           "takenAtSource"
@@ -2459,6 +2587,33 @@
           },
           "geotagSource": {
             "$ref": "#/components/schemas/GeotagSource"
+          },
+          "locationCertainty": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How well the position is known; null without one.",
+                "$ref": "#/components/schemas/LocationCertainty"
+              }
+            ]
+          },
+          "locationUncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius the true spot likely lies within, when known.",
+            "format": "double"
+          },
+          "locationEvidenceOffsetS": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Seconds between the capture and the evidence a derived position rests on.",
+            "format": "double"
           },
           "contentType": {
             "type": "string"
@@ -2580,10 +2735,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "geometry": {
             "$ref": "#/components/schemas/PhotoMapPointDto"
@@ -2600,10 +2752,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "coordinates": {
             "type": "array",
@@ -2655,6 +2804,16 @@
               "string"
             ]
           },
+          "locationCertainty": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LocationCertainty"
+              }
+            ]
+          },
           "thumbUrl": {
             "type": [
               "null",
@@ -2683,10 +2842,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "features": {
             "type": "array",
@@ -2727,6 +2883,7 @@
           "byKind",
           "byStatus",
           "byGeotagSource",
+          "byLocationCertainty",
           "byMonth",
           "byCamera"
         ],
@@ -2765,6 +2922,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "byLocationCertainty": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Located assets only."
           },
           "byMonth": {
             "type": "object",
@@ -2848,6 +3013,14 @@
             ],
             "description": "A curated place name; omit to reverse-geocode the coordinates."
           },
+          "uncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius in metres the true spot likely lies within; omit for an exact spot.",
+            "format": "double"
+          },
           "ids": {
             "type": [
               "null",
@@ -2925,6 +3098,49 @@
               "string"
             ],
             "description": "The label the moved assets now show; null on a dry run."
+          }
+        }
+      },
+      "ReprocessHistoryGeotagsRequest": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "apply": {
+            "type": "boolean",
+            "description": "Re-derive the matches; without it the request only lists them."
+          }
+        },
+        "description": "Selects Ready photos placed from location history or nearby photos, optionally within a capture-time window."
+      },
+      "ReprocessHistoryGeotagsResponse": {
+        "required": [
+          "count",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryGeotagItemDto"
+            }
           }
         }
       },
@@ -3054,6 +3270,14 @@
               "string"
             ],
             "description": "A curated place name; omit to reverse-geocode the coordinates."
+          },
+          "uncertaintyM": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "The radius in metres the true spot likely lies within; omit for an exact spot.",
+            "format": "double"
           }
         },
         "description": "A hand-set location; outranks the file's own GPS until cleared."

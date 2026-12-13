@@ -88,7 +88,7 @@ describe('relocatedMessage', () => {
 
 describe('overwriteWarning', () => {
   it('agrees with the count', () => {
-    expect(overwriteWarning(1)).toBe('1 photo has a GPS or location-history position that will be replaced. You can undo this.');
+    expect(overwriteWarning(1)).toBe('1 photo has an exact position that will be replaced. You can undo this.');
     expect(overwriteWarning(3)).toMatch(/^3 photos have /);
   });
 });

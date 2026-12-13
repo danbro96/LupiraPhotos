@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RelocatePhotosRequest } from '@lupira/photos-api/models';
+import type { LocationState } from '@lupira/photos-domain/photoLocation';
 import { clearInParallel, overwriteWarning, relocateInChunks, relocateMessage, undoRelocate } from './locationCalls';
 
 const TARGET = { latitude: 59.1, longitude: 13.2, label: 'Home' };
@@ -65,12 +66,13 @@ describe('clearInParallel', () => {
 });
 
 describe('undoRelocate', () => {
-  const previous = [
-    { id: 'a', geotagSource: 'ExifGps', latitude: 1, longitude: 2, placeLabel: 'Exif' },
-    { id: 'b', geotagSource: 'None' },
-    { id: 'c', geotagSource: 'Manual', latitude: 5, longitude: 6, placeLabel: 'Cabin' },
-    { id: 'd', geotagSource: 'Manual', latitude: 5, longitude: 6, placeLabel: 'Cabin' },
-    { id: 'e', geotagSource: 'ExifGps', latitude: 1, longitude: 2 },
+  const previous: LocationState[] = [
+    { id: 'a', geotagSource: 'ExifGps', locationCertainty: 'Exact', latitude: 1, longitude: 2, placeLabel: 'Exif' },
+    { id: 'b', geotagSource: 'None', locationCertainty: null },
+    { id: 'c', geotagSource: 'Manual', locationCertainty: 'Exact', latitude: 5, longitude: 6, placeLabel: 'Cabin' },
+    { id: 'd', geotagSource: 'Manual', locationCertainty: 'Exact', latitude: 5, longitude: 6, placeLabel: 'Cabin' },
+    { id: 'e', geotagSource: 'ExifGps', locationCertainty: 'Exact', latitude: 1, longitude: 2 },
+    { id: 'f', geotagSource: 'Manual', locationCertainty: 'Approximate', locationUncertaintyM: 4000, latitude: 5, longitude: 6, placeLabel: 'Cabin' },
   ];
 
   it('clears the unplaced and restores previous manual placements in groups, only for applied ids', async () => {
@@ -83,6 +85,18 @@ describe('undoRelocate', () => {
     expect(cleared.sort()).toEqual(['a', 'b']);
     expect(relocated).toEqual([{ ids: ['c', 'd'], latitude: 5, longitude: 6, label: 'Cabin' }]);
     expect(outcome).toEqual({ done: 4, failed: 0 });
+  });
+
+  it('restores an approximate manual placement with its radius', async () => {
+    const relocated: RelocatePhotosRequest[] = [];
+    await undoRelocate(previous, ['c', 'f'], {
+      clear: async () => undefined,
+      relocate: async (r) => { relocated.push(r); return echo(r); },
+    });
+    expect(relocated).toEqual([
+      { ids: ['c'], latitude: 5, longitude: 6, label: 'Cabin' },
+      { ids: ['f'], latitude: 5, longitude: 6, label: 'Cabin', uncertaintyM: 4000 },
+    ]);
   });
 
   it('counts failed clears and restores', async () => {
@@ -102,7 +116,7 @@ describe('messages', () => {
   });
 
   it('words the overwrite warning for one and many', () => {
-    expect(overwriteWarning(1)).toBe('1 photo has a GPS or history position that will be replaced; undoable');
-    expect(overwriteWarning(4)).toBe('4 photos have a GPS or history position that will be replaced; undoable');
+    expect(overwriteWarning(1)).toBe('1 photo has an exact position that will be replaced; undoable');
+    expect(overwriteWarning(4)).toBe('4 photos have an exact position that will be replaced; undoable');
   });
 });

@@ -44,7 +44,8 @@ export function usePhotoActions() {
     unlink: (itemId: string, photoIds: readonly string[]) =>
       once(() => deleteItemRelationsBatch(itemId, { ...PHOTO_LINK, toRefs: [...photoIds] }), photoIds.length),
     relocate: (items: readonly LocationState[], target: RelocateTarget): Promise<RelocateResult> => {
-      const previous = items.map(({ id, latitude, longitude, placeLabel, geotagSource }) => ({ id, latitude, longitude, placeLabel, geotagSource }));
+      const previous = items.map(({ id, latitude, longitude, placeLabel, geotagSource, locationCertainty, locationUncertaintyM }) =>
+        ({ id, latitude, longitude, placeLabel, geotagSource, locationCertainty, locationUncertaintyM }));
       return track(async () => {
         const applied = await relocateInChunks(relocatePhotos, items.map((i) => i.id), target);
         return { done: applied.length, failed: items.length - applied.length, applied, previous };

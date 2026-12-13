@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { chunk, measuredCount, needsOverwriteConfirm, planUndo, RELOCATE_MAX_IDS, type LocationState } from './photoLocation';
 
-const state = (id: string, geotagSource: string, extra: Partial<LocationState> = {}): LocationState => ({ id, geotagSource, ...extra });
+const CERTAINTY: Record<string, LocationState['locationCertainty']> = {
+  ExifGps: 'Exact', Manual: 'Exact', LocationHistory: 'Likely', NearbyPhotos: 'Approximate', Folder: 'Approximate', None: null,
+};
+const state = (id: string, geotagSource: string, extra: Partial<LocationState> = {}): LocationState =>
+  ({ id, geotagSource, locationCertainty: CERTAINTY[geotagSource] ?? null, ...extra });
 const manual = (id: string, latitude: number, longitude: number, placeLabel: string | null = 'Home') =>
   state(id, 'Manual', { latitude, longitude, placeLabel });
 
@@ -23,22 +27,24 @@ describe('chunk', () => {
 });
 
 describe('needsOverwriteConfirm', () => {
-  it('is true when any fix was measured', () => {
+  it('is true when any position is exact', () => {
     expect(needsOverwriteConfirm([state('a', 'None'), state('b', 'ExifGps')])).toBe(true);
-    expect(needsOverwriteConfirm([state('a', 'Manual'), state('b', 'LocationHistory')])).toBe(true);
+    expect(needsOverwriteConfirm([state('a', 'LocationHistory'), state('b', 'Manual')])).toBe(true);
     expect(needsOverwriteConfirm([state('a', 'ExifGps')])).toBe(true);
   });
 
-  it('is false for unmeasured sources and an empty list', () => {
-    expect(needsOverwriteConfirm([state('a', 'Manual'), state('b', 'Manual')])).toBe(false);
+  it('is false for likely, approximate and missing positions and an empty list', () => {
+    expect(needsOverwriteConfirm([state('a', 'NearbyPhotos'), state('b', 'NearbyPhotos', { locationCertainty: 'Likely' })])).toBe(false);
+    expect(needsOverwriteConfirm([state('a', 'LocationHistory'), state('b', 'LocationHistory', { locationCertainty: 'Approximate' })])).toBe(false);
+    expect(needsOverwriteConfirm([state('a', 'Manual', { locationCertainty: 'Approximate', locationUncertaintyM: 5000 })])).toBe(false);
     expect(needsOverwriteConfirm([state('a', 'None'), state('b', 'Folder')])).toBe(false);
     expect(needsOverwriteConfirm([])).toBe(false);
   });
 });
 
 describe('measuredCount', () => {
-  it('counts ExifGps and LocationHistory only', () => {
-    const items = [state('a', 'ExifGps'), state('b', 'LocationHistory'), state('c', 'Manual'), state('d', 'None'), state('e', 'Folder')];
+  it('counts exact positions only', () => {
+    const items = [state('a', 'ExifGps'), state('b', 'LocationHistory'), state('c', 'Manual'), state('d', 'None'), state('e', 'Folder'), state('f', 'NearbyPhotos')];
     expect(measuredCount(items)).toBe(2);
     expect(measuredCount([])).toBe(0);
   });
@@ -49,8 +55,8 @@ describe('planUndo', () => {
   const cabin = { latitude: 60.5, longitude: 12.9, label: 'Cabin' };
 
   it('clears everything that was not a manual placement', () => {
-    const previous = [state('a', 'ExifGps', { latitude: 1, longitude: 2 }), state('b', 'LocationHistory'), state('c', 'Folder'), state('d', 'None')];
-    expect(planUndo(previous, new Set(['a', 'b', 'c', 'd']))).toEqual({ clear: ['a', 'b', 'c', 'd'], restore: [] });
+    const previous = [state('a', 'ExifGps', { latitude: 1, longitude: 2 }), state('b', 'LocationHistory'), state('c', 'Folder'), state('d', 'None'), state('e', 'NearbyPhotos')];
+    expect(planUndo(previous, new Set(['a', 'b', 'c', 'd', 'e']))).toEqual({ clear: ['a', 'b', 'c', 'd', 'e'], restore: [] });
   });
 
   it('restores photos that shared a previous manual placement as one group', () => {
@@ -78,6 +84,15 @@ describe('planUndo', () => {
     const plan = planUndo(previous, new Set(['b']));
     expect(plan).toEqual({ clear: [], restore: [{ target: home, ids: ['b'] }] });
     expect(planUndo(previous, new Set())).toEqual({ clear: [], restore: [] });
+  });
+
+  it('puts back the radius of an approximate manual placement, grouped apart from an exact one', () => {
+    const vague = state('b', 'Manual', { latitude: 59.1, longitude: 13.2, placeLabel: 'Home', locationCertainty: 'Approximate', locationUncertaintyM: 5000 });
+    const plan = planUndo([manual('a', 59.1, 13.2), vague], new Set(['a', 'b']));
+    expect(plan.restore).toEqual([
+      { target: home, ids: ['a'] },
+      { target: { ...home, uncertaintyM: 5000 }, ids: ['b'] },
+    ]);
   });
 
   it('clears a manual photo that has no coordinates to restore', () => {

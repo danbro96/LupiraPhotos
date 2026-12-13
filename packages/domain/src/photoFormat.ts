@@ -123,6 +123,7 @@ export function originalIsViewable(contentType: string | null | undefined): bool
 const GEOTAG_LABELS = new Map([
   ['ExifGps', "From the photo's GPS"],
   ['LocationHistory', 'Matched from your location history'],
+  ['NearbyPhotos', 'Estimated from nearby photos'],
   ['Manual', 'Set by you'],
   ['Folder', 'From the import folder'],
   ['None', 'No location'],
@@ -130,6 +131,35 @@ const GEOTAG_LABELS = new Map([
 
 export function geotagLabel(source: string | null | undefined): string {
   return GEOTAG_LABELS.get(source ?? '') ?? 'Unknown location source';
+}
+
+/** How well a derived position is known: "Approximate · within ~6 km · from a photo 3 h away". Null when exact or unplaced. */
+export function certaintyLine(photo: {
+  geotagSource: string;
+  locationCertainty?: string | null;
+  locationUncertaintyM?: number | null;
+  locationEvidenceOffsetS?: number | null;
+}): string | null {
+  const certainty = photo.locationCertainty;
+  if (certainty !== 'Likely' && certainty !== 'Approximate') return null;
+  const parts: string[] = [certainty];
+  if (photo.locationUncertaintyM != null) parts.push(`within ~${fmtRadius(photo.locationUncertaintyM)}`);
+  const offset = photo.locationEvidenceOffsetS != null ? fmtOffset(photo.locationEvidenceOffsetS) : null;
+  if (offset) parts.push(`from ${photo.geotagSource === 'NearbyPhotos' ? 'a photo' : 'location data'} ${offset} away`);
+  return parts.join(' · ');
+}
+
+function fmtRadius(metres: number): string {
+  const rounded = Math.max(10, Math.round(metres / 10) * 10);
+  return rounded < 1000 ? `${rounded} m` : `${Math.round(metres / 1000)} km`;
+}
+
+function fmtOffset(seconds: number): string | null {
+  const minutes = Math.round(Math.abs(seconds) / 60);
+  if (minutes < 1) return null;
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  return hours < 24 ? `${hours} h` : fmtDays(Math.round(hours / 24));
 }
 
 const GPS_REJECTION_LABELS = new Map([

@@ -4,12 +4,12 @@ Web `/` and the mobile app's root screen.
 
 ## Listing and filters
 
-- Day-grouped, cursor-paged grid over `/photo-api/photos`. Sort is `TakenAtDesc`/`TakenAtAsc` (the cursor encodes its direction and the server rejects a mismatch). Filters: kind/located/place/status/event, plus `trashed` for the trash view.
-- `GET /photos/stats` feeds the year/month timeline (a pick filters to that span rather than scrolling — an unloaded month would mean paging through everything since) and the failed chip. `POST /photos/lookup` hydrates relation ids in one call.
+- Day-grouped, cursor-paged grid over `/photo-api/photos`. Sort is `TakenAtDesc`/`TakenAtAsc` (the cursor encodes its direction and the server rejects a mismatch). Filters: kind/located/certainty/place/status/event, plus `trashed` for the trash view.
+- `GET /photos/stats` feeds the year/month timeline (a pick filters to that span rather than scrolling — an unloaded month would mean paging through everything since) and the failed chip (web also the approximate-location chip). `POST /photos/lookup` hydrates relation ids in one call.
 - The event filter resolves client-side (edges → lookup → `@lupira/photos-domain/photoFilter`), never by paging the list.
 - Search is one box (web `PhotoSearch`, mobile `PhotoSearchSheet`): dates from the stats timeline (`matchTimeline`), events from cal `searchItems`, places from `GET /photos/places`; free text filters by place.
 - Day headers carry the day's top places and linked events (`topPlaces` / `linkedEventIds`), each a filter.
-- Web filters live in URL params (`?sort&kind&located&place&status&event&trashed&from&to`), so a view is linkable; the viewer rides `?photo=`.
+- Web filters live in URL params (`?sort&kind&located&certainty&place&status&event&trashed&from&to`), so a view is linkable; the viewer rides `?photo=`.
 
 ## Selection, linking, trash
 
@@ -23,7 +23,8 @@ Photo↔event links are cal-api `Relation`s with `toKind: 'photo'` (`GET /relati
 
 ## Location and saved places
 
-- Photo location is photo-api's: `PUT /photos/{id}/location` and `POST /photos/relocate` (up to 2000 ids) take coordinates plus a label and overwrite measured fixes; `DELETE /photos/{id}/location` clears the override and re-queues the photo, so the original position returns asynchronously. Send a label with every set, or the server reverse-geocodes and may leave it null.
+- Photo location is photo-api's: `POST /photos/relocate` (up to 2000 ids) takes coordinates, a label and an optional `uncertaintyM` radius and overwrites what was there; both clients ask first when a photo's position is `Exact`, and Undo puts a manual placement back with its radius; `DELETE /photos/{id}/location` clears the override and re-queues the photo, so the original position returns asynchronously. Send a label with every set, or the server reverse-geocodes and may leave it null.
+- Every position carries `locationCertainty` (`Exact`/`Likely`/`Approximate`, null when unplaced) with its radius and evidence offset; both viewers show `certaintyLine` under the source label.
 - Targets come from geo-api through the BFF: `GET /places/suggest` and `GET /geocode/forward` (place and address search), `GET /places/{id}` and `POST /places/lookup` (coordinates for a cal event's `placeId`, up to 200 ids), `GET /me/places` (saved places such as "Home", coordinates null when a linked place was deleted). Nothing else of geo-api is reachable.
 - Mobile skips geo calls while `useGeoReady` is false (token minted before `lupira-geo-aud` joined the scopes; a sign-out/in fixes it). Geo 401/403/404 hides the geo features on both clients.
 

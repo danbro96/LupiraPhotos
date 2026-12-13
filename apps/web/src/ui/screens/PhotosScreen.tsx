@@ -96,6 +96,7 @@ export function PhotosScreen() {
 
   const days = useMemo(() => groupByDay(items), [items]);
   const failed = stats?.byStatus?.Failed ?? 0;
+  const approximate = stats?.byLocationCertainty?.Approximate ?? 0;
 
   const anchor = useRef<string | null>(null);
   const [linking, setLinking] = useState(false);
@@ -308,6 +309,11 @@ export function PhotosScreen() {
               onClick={() => setParam('near', s.id)}
             />
           ))}
+          {filters.certainty ? (
+            <Chip icon={<PlaceIcon />} label={`${filters.certainty} location`} onDelete={() => setParam('certainty', undefined)} />
+          ) : approximate > 0 && (
+            <Chip icon={<PlaceIcon />} variant="outlined" label="Approximate location" onClick={() => setParam('certainty', 'Approximate')} />
+          )}
           {filters.event && (
             <Chip
               icon={<CalendarIcon />}

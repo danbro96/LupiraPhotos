@@ -14,7 +14,7 @@ export const REDERIVE_DELAYS_MS = [3000, 8000] as const;
 export async function relocateInChunks(call: RelocateCall, ids: readonly string[], target: RelocateTarget): Promise<string[]> {
   const applied: string[] = [];
   for (const batch of chunk(ids, RELOCATE_MAX_IDS)) {
-    const response = await call({ ids: batch, latitude: target.latitude, longitude: target.longitude, label: target.label })
+    const response = await call({ ids: batch, latitude: target.latitude, longitude: target.longitude, label: target.label, uncertaintyM: target.uncertaintyM })
       .catch(() => null);
     if (!response) break;
     applied.push(...response.ids);
@@ -52,5 +52,5 @@ export function relocateMessage(done: number, requested: number): string {
 }
 
 export function overwriteWarning(measured: number): string {
-  return `${photoCount(measured)} ${measured === 1 ? 'has' : 'have'} a GPS or history position that will be replaced; undoable`;
+  return `${photoCount(measured)} ${measured === 1 ? 'has' : 'have'} an exact position that will be replaced; undoable`;
 }

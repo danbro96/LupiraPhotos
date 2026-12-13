@@ -115,6 +115,7 @@ export function PhotosScreen() {
     filters.event ? (eventTitle ?? 'One event') : null,
     filters.kind,
     filters.located === true ? 'Has a place' : filters.located === false ? 'No location' : null,
+    filters.certainty ? `${filters.certainty} location` : null,
     filters.place ? `“${filters.place}”` : null,
     filters.near ? `Around ${nearLabel ?? 'a saved place'}` : null,
     filters.status,

@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useIsRestoring, useQuery } from '@tanstack/react-query';
 import { getPhoto, getPhotoStats, listPhotoPlaces, listPhotos } from '@lupira/photos-api/fetch/photo';
-import type { AssetKind, AssetStatus, ListPhotosParams, PhotoListItemDto, PhotoSort } from '@lupira/photos-api/models';
+import type { AssetKind, AssetStatus, ListPhotosParams, LocationCertainty, PhotoListItemDto, PhotoSort } from '@lupira/photos-api/models';
 import { filterPhotos } from '@lupira/photos-domain/photoFilter';
 import { groupByDay as groupDays, photoDayLabel, THUMB_SAFE_STALE_MS, type DayGroup } from '@lupira/photos-domain/photoFormat';
 import { dayBounds, parseDay } from '@danbro96/lupira-domain-core/temporal';
@@ -20,6 +20,7 @@ export type PhotoQueryFilters = {
   kind?: AssetKind;
   status?: AssetStatus;
   located?: boolean;
+  certainty?: LocationCertainty;
   place?: string;
   /** A saved place id — photos within a short distance of it, sent as a bounding box. */
   near?: string;

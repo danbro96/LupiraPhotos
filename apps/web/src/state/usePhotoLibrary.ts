@@ -20,6 +20,7 @@ export type PhotoFilters = {
   sort: 'TakenAtDesc' | 'TakenAtAsc';
   kind: string;
   located: string;
+  certainty: string;
   place: string;
   /** A saved place's id: photos within its filter radius. */
   near: string;
@@ -39,6 +40,7 @@ export function usePhotoFilters(): PhotoFilters {
     sort,
     kind: params.get('kind') ?? '',
     located: params.get('located') ?? '',
+    certainty: params.get('certainty') ?? '',
     place: params.get('place') ?? '',
     near: params.get('near') ?? '',
     status: params.get('status') ?? '',
@@ -57,6 +59,7 @@ export function usePhotoLibrary(filters: PhotoFilters) {
     kind: (filters.kind || undefined) as ListPhotosParams['kind'],
     status: (filters.status || undefined) as ListPhotosParams['status'],
     located: filters.located === '' ? undefined : filters.located === 'true',
+    certainty: (filters.certainty || undefined) as ListPhotosParams['certainty'],
     place: filters.place || undefined,
     bbox: (nearPlace && savedPlaceBbox(nearPlace)) || undefined,
     from: dayBound(filters.from, 'start'),
@@ -77,11 +80,11 @@ export function usePhotoLibrary(filters: PhotoFilters) {
 
   // The photo API has no notion of events, so an event's set is the link map's ids, fetched whole.
   const event = useEventPhotoQuery(filters.event);
-  const { kind, status, located, place, from, to } = params;
+  const { kind, status, located, certainty, place, from, to } = params;
   const { sort } = filters;
   const eventItems = useMemo(
-    () => filterPhotos(event.items, { sort, kind, status, located, place, fromIso: from, toIso: to }),
-    [event.items, sort, kind, status, located, place, from, to],
+    () => filterPhotos(event.items, { sort, kind, status, located, certainty, place, fromIso: from, toIso: to }),
+    [event.items, sort, kind, status, located, certainty, place, from, to],
   );
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
 

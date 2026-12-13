@@ -10,6 +10,7 @@ import type { CameraDto } from './cameraDto';
 import type { CapturedBySource } from './capturedBySource';
 import type { GeotagSource } from './geotagSource';
 import type { GpsRejectionDto } from './gpsRejectionDto';
+import type { LocationCertainty } from './locationCertainty';
 import type { TakenAtSource } from './takenAtSource';
 
 export interface PhotoAssetDto {
@@ -22,6 +23,17 @@ export interface PhotoAssetDto {
   /** @nullable */
   longitude?: number | null;
   geotagSource: GeotagSource;
+  locationCertainty: null | LocationCertainty;
+  /**
+     * The radius the true spot likely lies within, when known.
+     * @nullable
+     */
+  locationUncertaintyM: number | null;
+  /**
+     * Seconds between the capture and the evidence a derived position rests on.
+     * @nullable
+     */
+  locationEvidenceOffsetS: number | null;
   /** @nullable */
   placeLabel?: string | null;
   contentType: string;

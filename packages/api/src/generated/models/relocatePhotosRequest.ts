@@ -18,6 +18,11 @@ export interface RelocatePhotosRequest {
      * @nullable
      */
   label?: string | null;
+  /**
+     * The radius in metres the true spot likely lies within; omit for an exact spot.
+     * @nullable
+     */
+  uncertaintyM?: number | null;
   /** @nullable */
   ids?: string[] | null;
   /** @nullable */

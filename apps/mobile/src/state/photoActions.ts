@@ -54,7 +54,7 @@ async function pooled<T>(items: readonly T[], limit: number, run: (item: T) => P
 async function sendRelocate(ids: readonly string[], target: RelocateTarget): Promise<string[]> {
   const applied: string[] = [];
   for (const group of chunk(ids, RELOCATE_MAX_IDS)) {
-    const r = await relocatePhotos({ ids: group, latitude: target.latitude, longitude: target.longitude, label: target.label })
+    const r = await relocatePhotos({ ids: group, latitude: target.latitude, longitude: target.longitude, label: target.label, uncertaintyM: target.uncertaintyM })
       .catch(() => null);
     if (r) applied.push(...r.ids);
   }
@@ -98,8 +98,8 @@ export async function relocate(items: readonly LocationState[], target: Relocate
     toastError('Setting a location needs a connection.');
     return false;
   }
-  const previous = items.map(({ id, latitude, longitude, placeLabel, geotagSource }): LocationState => (
-    { id, latitude, longitude, placeLabel, geotagSource }
+  const previous = items.map(({ id, latitude, longitude, placeLabel, geotagSource, locationCertainty, locationUncertaintyM }): LocationState => (
+    { id, latitude, longitude, placeLabel, geotagSource, locationCertainty, locationUncertaintyM }
   ));
   const applied = await sendRelocate(previous.map((p) => p.id), target);
   invalidatePhotos();

@@ -25,7 +25,7 @@ const clearMock = vi.mocked(clearPhotoLocation);
 const target = { latitude: 60.1, longitude: 13.2, label: 'Cabin' };
 
 const photos = (n: number, extra: Partial<LocationState> = {}): LocationState[] =>
-  Array.from({ length: n }, (_, i) => ({ id: `p${i}`, geotagSource: 'None', ...extra }));
+  Array.from({ length: n }, (_, i) => ({ id: `p${i}`, geotagSource: 'None', locationCertainty: null, ...extra }));
 
 const ok = (ids: string[]) => ({ count: ids.length, ids }) as never;
 const failure = (code: number) => new ApiError(code, `HTTP ${code}`);
@@ -83,10 +83,10 @@ describe('relocate', () => {
 
   describe('Undo', () => {
     const previous: LocationState[] = [
-      { id: 'a', geotagSource: 'ExifGps', latitude: 1, longitude: 2, placeLabel: 'Photo GPS' },
-      { id: 'b', geotagSource: 'Manual', latitude: 3, longitude: 4, placeLabel: 'Home' },
-      { id: 'c', geotagSource: 'Manual', latitude: 3, longitude: 4, placeLabel: 'Home' },
-      { id: 'd', geotagSource: 'None' },
+      { id: 'a', geotagSource: 'ExifGps', locationCertainty: 'Exact', latitude: 1, longitude: 2, placeLabel: 'Photo GPS' },
+      { id: 'b', geotagSource: 'Manual', locationCertainty: 'Exact', latitude: 3, longitude: 4, placeLabel: 'Home' },
+      { id: 'c', geotagSource: 'Manual', locationCertainty: 'Exact', latitude: 3, longitude: 4, placeLabel: 'Home' },
+      { id: 'd', geotagSource: 'None', locationCertainty: null },
     ];
 
     it('clears the photos that were not hand-placed and puts the others back by group', async () => {

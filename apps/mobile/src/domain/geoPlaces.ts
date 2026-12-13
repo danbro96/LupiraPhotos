@@ -68,5 +68,5 @@ export function relocatedMessage(applied: number, total: number): string {
 }
 
 export function overwriteWarning(measured: number): string {
-  return `${photoCount(measured)} ${measured === 1 ? 'has' : 'have'} a GPS or location-history position that will be replaced. You can undo this.`;
+  return `${photoCount(measured)} ${measured === 1 ? 'has' : 'have'} an exact position that will be replaced. You can undo this.`;
 }

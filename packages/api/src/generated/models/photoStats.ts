@@ -7,6 +7,7 @@
 import type { PhotoStatsByCamera } from './photoStatsByCamera';
 import type { PhotoStatsByGeotagSource } from './photoStatsByGeotagSource';
 import type { PhotoStatsByKind } from './photoStatsByKind';
+import type { PhotoStatsByLocationCertainty } from './photoStatsByLocationCertainty';
 import type { PhotoStatsByMonth } from './photoStatsByMonth';
 import type { PhotoStatsByStatus } from './photoStatsByStatus';
 
@@ -18,6 +19,8 @@ export interface PhotoStats {
   byKind: PhotoStatsByKind;
   byStatus: PhotoStatsByStatus;
   byGeotagSource: PhotoStatsByGeotagSource;
+  /** Located assets only. */
+  byLocationCertainty: PhotoStatsByLocationCertainty;
   byMonth: PhotoStatsByMonth;
   /** "Sony G8341" → count; what the importer's camera map is built from. */
   byCamera: PhotoStatsByCamera;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysLeft, fmtBytes, fmtDays, fmtDimensions, fmtDuration, geotagLabel, gpsRejectionLabel, groupByDay, linkedEventIds, originalIsViewable, outcomeMessage, photoEventLinks, topPlaces, topPlacesBy, unlinkedPhotoIds } from './photoFormat';
+import { certaintyLine, daysLeft, fmtBytes, fmtDays, fmtDimensions, fmtDuration, geotagLabel, gpsRejectionLabel, groupByDay, linkedEventIds, originalIsViewable, outcomeMessage, photoEventLinks, topPlaces, topPlacesBy, unlinkedPhotoIds } from './photoFormat';
 
 describe('fmtBytes', () => {
   it('scales through the binary units', () => {
@@ -112,6 +112,7 @@ describe('geotagLabel', () => {
   it('describes every source', () => {
     expect(geotagLabel('ExifGps')).toBe("From the photo's GPS");
     expect(geotagLabel('LocationHistory')).toBe('Matched from your location history');
+    expect(geotagLabel('NearbyPhotos')).toBe('Estimated from nearby photos');
     expect(geotagLabel('Manual')).toBe('Set by you');
     expect(geotagLabel('Folder')).toBe('From the import folder');
     expect(geotagLabel('None')).toBe('No location');
@@ -122,6 +123,43 @@ describe('geotagLabel', () => {
     expect(geotagLabel('toString')).toBe('Unknown location source');
     expect(geotagLabel(null)).toBe('Unknown location source');
     expect(geotagLabel(undefined)).toBe('Unknown location source');
+  });
+});
+
+describe('certaintyLine', () => {
+  const at = (geotagSource: string, locationCertainty: string | null, locationUncertaintyM: number | null = null, locationEvidenceOffsetS: number | null = null) =>
+    certaintyLine({ geotagSource, locationCertainty, locationUncertaintyM, locationEvidenceOffsetS });
+
+  it('says nothing for an exact or missing position', () => {
+    expect(at('ExifGps', 'Exact')).toBeNull();
+    expect(at('Manual', 'Exact')).toBeNull();
+    expect(at('None', null)).toBeNull();
+    expect(certaintyLine({ geotagSource: 'None' })).toBeNull();
+  });
+
+  it('names the certainty, the radius and how far away the evidence was', () => {
+    expect(at('NearbyPhotos', 'Approximate', 6200, 3 * 3600)).toBe('Approximate · within ~6 km · from a photo 3 h away');
+    expect(at('LocationHistory', 'Likely', 150, 0)).toBe('Likely · within ~150 m');
+    expect(at('LocationHistory', 'Likely', 100, 25 * 60)).toBe('Likely · within ~100 m · from location data 25 min away');
+    expect(at('NearbyPhotos', 'Approximate', null, 10 * 3600)).toBe('Approximate · from a photo 10 h away');
+    expect(at('Folder', 'Approximate')).toBe('Approximate');
+    expect(at('Manual', 'Approximate', 2000)).toBe('Approximate · within ~2 km');
+  });
+
+  it('rounds metres under a kilometre and whole kilometres above', () => {
+    expect(at('Manual', 'Approximate', 147)).toBe('Approximate · within ~150 m');
+    expect(at('Manual', 'Approximate', 3)).toBe('Approximate · within ~10 m');
+    expect(at('Manual', 'Approximate', 996)).toBe('Approximate · within ~1 km');
+    expect(at('Manual', 'Approximate', 24_600)).toBe('Approximate · within ~25 km');
+  });
+
+  it('words the offset in minutes, hours or days', () => {
+    expect(at('NearbyPhotos', 'Likely', null, 20)).toBe('Likely');
+    expect(at('NearbyPhotos', 'Likely', null, 90)).toBe('Likely · from a photo 2 min away');
+    expect(at('NearbyPhotos', 'Approximate', null, 59 * 60 + 50)).toBe('Approximate · from a photo 1 h away');
+    expect(at('NearbyPhotos', 'Approximate', null, -2 * 3600)).toBe('Approximate · from a photo 2 h away');
+    expect(at('LocationHistory', 'Approximate', null, 30 * 3600)).toBe('Approximate · from location data 1 day away');
+    expect(at('LocationHistory', 'Approximate', null, 3 * 86_400)).toBe('Approximate · from location data 3 days away');
   });
 });
 

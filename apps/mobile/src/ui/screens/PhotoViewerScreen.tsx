@@ -15,7 +15,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { PhotoListItemDto } from '@lupira/photos-api/models';
 import { reprocessPhoto } from '@lupira/photos-api/fetch/photo';
 import { formatCoords } from '@danbro96/lupira-domain-places/places';
-import { fmtBytes, fmtDimensions, fmtDuration, geotagLabel, gpsRejectionLabel, inTrashLine, originalIsViewable, purgeWarning } from '@lupira/photos-domain/photoFormat';
+import { certaintyLine, fmtBytes, fmtDimensions, fmtDuration, geotagLabel, gpsRejectionLabel, inTrashLine, originalIsViewable, purgeWarning } from '@lupira/photos-domain/photoFormat';
 import { PHOTO_TEXT } from '@danbro96/lupira-domain-photos/photoLinks';
 import { toast, toastError } from '@danbro96/lupira-expo-feedback/toast';
 import { placeHeading } from '../../domain/geoPlaces';
@@ -418,6 +418,9 @@ function Metadata({ photo, onReprocess, busy }: { photo: PhotoListItemDto; onRep
           ? `${formatCoords(photo.latitude, photo.longitude)} · ${geotagLabel(photo.geotagSource)}`
           : PHOTO_TEXT.noLocation}
       </Text>
+      {certaintyLine(photo) && (
+        <Text style={[styles.detail, { color: c.textMuted }]}>{certaintyLine(photo)}</Text>
+      )}
       {photo.gpsRejection && (
         <Text style={[styles.detail, { color: c.warning }]}>{gpsRejectionLabel(photo.gpsRejection.reason)}</Text>
       )}
