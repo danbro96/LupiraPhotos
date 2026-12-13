@@ -3,7 +3,7 @@ import { getPhoto, getPhotoStats, listPhotoPlaces, listPhotos } from '@lupira/ph
 import type { AssetKind, AssetStatus, ListPhotosParams, PhotoListItemDto, PhotoSort } from '@lupira/photos-api/models';
 import { filterPhotos } from '@lupira/photos-domain/photoFilter';
 import { groupByDay as groupDays, photoDayLabel, THUMB_SAFE_STALE_MS, type DayGroup } from '@lupira/photos-domain/photoFormat';
-import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
+import { dayBounds, parseDay } from '@danbro96/lupira-domain-core/temporal';
 import { PHOTO_SEARCH } from '@lupira/photos-domain/photoTimeline';
 import { nearBbox, PLACE_BROWSE_LIMIT } from '../domain/geoPlaces';
 import { useSavedPlaces } from './useGeoPlaces';
@@ -39,8 +39,8 @@ function listParams({ from, to, event: _event, near: _near, ...rest }: PhotoQuer
   return {
     ...rest,
     bbox: bbox ?? undefined,
-    from: from ? dayBounds(Temporal.PlainDate.from(from)).start.toString() : undefined,
-    to: to ? dayBounds(Temporal.PlainDate.from(to)).end.toString() : undefined,
+    from: dayBound(from, 'start'),
+    to: dayBound(to, 'end'),
   };
 }
 
@@ -123,4 +123,10 @@ export function usePlaceSuggestions(query: string) {
     ...onlineQuery(['photos', 'places', term], () => listPhotoPlaces({ q: term, limit: PHOTO_SEARCH.places })),
     enabled: term.length >= PHOTO_SEARCH.minQuery,
   });
+}
+
+/** A filter day as the instant bounding it; an unreadable day drops the bound. */
+function dayBound(day: string | undefined, edge: 'start' | 'end'): string | undefined {
+  const parsed = day ? parseDay(day) : null;
+  return parsed ? dayBounds(parsed)[edge].toString() : undefined;
 }

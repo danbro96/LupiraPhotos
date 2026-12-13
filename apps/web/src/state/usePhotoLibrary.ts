@@ -8,7 +8,7 @@ import { filterPhotos } from '@lupira/photos-domain/photoFilter';
 import { savedPlaceBbox } from '@lupira/photos-domain/savedPlaces';
 import type { ListPhotosParams, PhotoListItemDto } from '@lupira/photos-api/models';
 import { useListRelationEdges, useSearchItems } from '@lupira/photos-api/query/cal';
-import { dayBounds } from '@danbro96/lupira-domain-core/temporal';
+import { dayBounds, parseDay } from '@danbro96/lupira-domain-core/temporal';
 import { captureWindow, EVENT_CANDIDATE_LIMIT } from '@danbro96/lupira-domain-photos/photoWindow';
 import { useSavedPlaces } from './useGeoPlaces';
 
@@ -59,8 +59,8 @@ export function usePhotoLibrary(filters: PhotoFilters) {
     located: filters.located === '' ? undefined : filters.located === 'true',
     place: filters.place || undefined,
     bbox: (nearPlace && savedPlaceBbox(nearPlace)) || undefined,
-    from: filters.from ? dayBounds(Temporal.PlainDate.from(filters.from)).start.toString() : undefined,
-    to: filters.to ? dayBounds(Temporal.PlainDate.from(filters.to)).end.toString() : undefined,
+    from: dayBound(filters.from, 'start'),
+    to: dayBound(filters.to, 'end'),
     trashed: filters.trashed === 'true' || undefined,
     limit: PHOTO_PAGE_SIZE,
   };
@@ -155,4 +155,10 @@ export function useLinkCandidates(takenAts: readonly string[], enabled: boolean)
     { from: window?.fromIso, to: window?.toIso, take: EVENT_CANDIDATE_LIMIT },
     { query: { enabled: enabled && window !== null } },
   );
+}
+
+/** A filter day as the instant bounding it; an unreadable day drops the bound. */
+function dayBound(day: string | undefined, edge: 'start' | 'end'): string | undefined {
+  const parsed = day ? parseDay(day) : null;
+  return parsed ? dayBounds(parsed)[edge].toString() : undefined;
 }

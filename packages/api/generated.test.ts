@@ -27,9 +27,21 @@ const keys = queryFiles.flatMap((f) =>
   ),
 );
 
+// The mutations in a generated file whose invalidation omits `target`.
+function mutationsMissing(file: string, target: string): string[] {
+  const text = readFileSync(join(root, 'query', file), 'utf8');
+  const blocks = [...text.matchAll(/export const get(\w+)MutationOptions[\s\S]*?return\s+\{\s*\.\.\.mutationOptions/g)];
+  expect(blocks.length).toBeGreaterThan(3);
+  return blocks.filter((m) => !m[0].includes(target)).map((m) => m[1]);
+}
+
 describe('generated client', () => {
   it('has keys to check', () => {
     expect(keys.length).toBeGreaterThan(10);
+  });
+
+  it("photo-api mutations also refresh the photo↔event edge map", () => {
+    expect(mutationsMissing('photo/photo.ts', "getListRelationEdgesQueryKey()")).toEqual([]);
   });
 
   it('has no duplicate react-query keys', () => {
