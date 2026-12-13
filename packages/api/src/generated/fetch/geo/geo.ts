@@ -89,7 +89,7 @@ export const lookupPlaces = async (lookupPlacesRequest: LookupPlacesRequest, opt
 );}
 
 
-export const getForwardGeocodeUrl = (params: ForwardGeocodeParams,) => {
+export const getForwardGeocodeUrl = (params?: ForwardGeocodeParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -105,9 +105,9 @@ export const getForwardGeocodeUrl = (params: ForwardGeocodeParams,) => {
 }
 
 /**
- * @summary Text → candidate coordinates + structured address (cached).
+ * @summary Address/place → candidate coordinates + structured address. Pass q (free text) or structured fields (street with optional house number, postcode, locality, countryCode; street, or postcode+locality, required). intent=Search (default) resolves via the canonical geocoder (cached) with address autocomplete as a second source; intent=Typeahead asks the address autocomplete only, uncached, biased toward nearLat/nearLon. limit 1–20 (default 5).
  */
-export const forwardGeocode = async (params: ForwardGeocodeParams, options?: Parameters<typeof apiRequest>[1]): Promise<GeocodeResultDto[]> => {
+export const forwardGeocode = async (params?: ForwardGeocodeParams, options?: Parameters<typeof apiRequest>[1]): Promise<GeocodeResultDto[]> => {
 
   return apiRequest<GeocodeResultDto[]>(getForwardGeocodeUrl(params),
   {

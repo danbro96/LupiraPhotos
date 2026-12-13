@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "Lupira Cal API",
     "description": "Calendar backend for Lupira (contacts live in LupiraContactApi). Authenticate with a Bearer token issued by the OIDC provider (Authentik).",
@@ -173,12 +173,121 @@
         ]
       }
     },
+    "/place-usage": {
+      "get": {
+        "tags": [
+          "Places"
+        ],
+        "summary": "Places your events used — as their location or a travel endpoint — derived at read time from non-cancelled occurrences in calendars you can read (or calendarId), recurrences expanded up to `to`. Merged-away place ids fold into their survivor. Per place: event count, last day, per-category counts and the top 5 attendees. Ordered by last day, then event count. Defaults: from = 3 years before now, to = now, limit 200 (max 500).",
+        "operationId": "GetPlaceUsage",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "calendarId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceUsageDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/participation/summary": {
       "get": {
         "tags": [
           "Participation"
         ],
-        "summary": "Per-contact participation across your readable calendars (contactId, item count, most recent occurrence start, recency-weighted score), ordered by score: each past occurrence weighs 0.5^(age / 90 days), the next planned one 1. Optional from/to restricts the window. A ranking signal for contact pickers/resolvers.",
+        "summary": "Per-contact participation across your readable calendars (contactId, count of items with a started occurrence, latest started occurrence start, recency-weighted score), ordered by score: each past occurrence weighs 0.5^(age / 90 days), the next planned one 1. Declined and withdrawn participations and cancelled items don't count. Optional from/to restricts the occurrences considered. A ranking signal for contact pickers/resolvers.",
         "operationId": "GetParticipationSummary",
         "parameters": [
           {
@@ -398,8 +507,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -408,8 +517,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -428,8 +537,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -495,8 +604,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -515,8 +624,8 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -525,8 +634,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -581,8 +690,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -601,6 +710,16 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -611,8 +730,537 @@
               }
             }
           },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/calendars/{calendarId}/subscriptions": {
+      "get": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "List the published calendar feeds shown in a calendar, with their sync status; any grant on the calendar. Only the feed's host is returned, never its address.",
+        "operationId": "ListSubscriptions",
+        "parameters": [
+          {
+            "name": "calendarId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubscriptionDto"
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Subscribe a calendar to a published calendar feed (http, https or webcal address); owner-only. Its events appear read-only in the calendar after the first sync.",
+        "operationId": "CreateSubscription",
+        "parameters": [
+          {
+            "name": "calendarId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/calendars/{calendarId}/subscriptions/{subscriptionId}": {
+      "put": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Rename or recolour a subscription, or point it at a new feed address (which restarts its sync); owner-only.",
+        "operationId": "UpdateSubscription",
+        "parameters": [
+          {
+            "name": "calendarId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Remove a subscription and its events from the calendar; owner-only.",
+        "operationId": "DeleteSubscription",
+        "parameters": [
+          {
+            "name": "calendarId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/calendars/{calendarId}/subscriptions/{subscriptionId}/refresh": {
+      "post": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Fetch the feed again soon; owner-only. Within a short cooldown of the last attempt nothing changes. Returns the current status.",
+        "operationId": "RefreshSubscription",
+        "parameters": [
+          {
+            "name": "calendarId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/calendars/{calendarId}/subscriptions/{subscriptionId}/events/{eventId}": {
+      "get": {
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Get one read-only event of a subscribed feed (the id search returns with origin kind Subscription); any grant on the calendar.",
+        "operationId": "GetSubscribedEvent",
+        "parameters": [
+          {
+            "name": "calendarId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscribedEventDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -770,8 +1418,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -780,8 +1428,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -811,7 +1459,7 @@
         "tags": [
           "CalendarItems"
         ],
-        "summary": "Create a calendar item (filed into CalendarId if given, else unfiled for later curation). A location must be a resolved PlaceId.",
+        "summary": "Create a calendar item (filed into CalendarId if given, else unfiled for later curation). A location is a resolved PlaceId (Location = its label), or free text kept as a label only with LocationUnresolved=true (no geo lookup); free text alone 400s.",
         "operationId": "CreateItem",
         "requestBody": {
           "content": {
@@ -834,8 +1482,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -844,8 +1492,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -877,7 +1525,7 @@
         "tags": [
           "CalendarItems"
         ],
-        "summary": "Create many items in one call (idempotent per item on SourceKey; children reference parents by ParentSourceKey in any order). Returns a per-item result (created|existed|invalid) in input order.",
+        "summary": "Create many items in one call (idempotent per item on SourceKey; children reference parents by ParentSourceKey in any order). Returns a per-item result (Created|Existed|Forbidden|Invalid|Unavailable) in input order; Unavailable = geo was unreachable, retry that item.",
         "operationId": "CreateItemsBatch",
         "requestBody": {
           "content": {
@@ -913,6 +1561,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -923,8 +1581,102 @@
               }
             }
           },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/items/drafts": {
+      "post": {
+        "tags": [
+          "CalendarItems"
+        ],
+        "summary": "Reads a calendar file into item drafts without saving them.",
+        "description": "The body is the file's text (text/calendar or text/plain, at most 5 MB). Each draft maps 1:1 onto CreateItem; send its SourceKey (derived per caller from the event) so creating from the same file twice is a no-op. A recurring event's changed occurrences are not part of its draft. Location is a free-text label to resolve to a place first. zone (IANA id, e.g. the device zone) reads times the file gives without a zone as wall-clock times there and becomes their StartTimezone; without it they are read as UTC. An unknown zone is a 400.",
+        "operationId": "ReadItemDrafts",
+        "parameters": [
+          {
+            "name": "zone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "text/calendar": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemDraftDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -980,8 +1732,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -990,8 +1742,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1021,7 +1773,7 @@
         "tags": [
           "CalendarItems"
         ],
-        "summary": "Update a calendar item. Plain fields: omitted = kept; fields paired with a *Provided sentinel are written verbatim when it is true (enables clearing recurrence, switching all-day, editing timezones, clearing the parent with ParentItemIdProvided=true and a null ParentItemId). Offline clients send Idempotency-Key (their command id) + body OccurredAt for replay-safe, last-writer-wins updates.",
+        "summary": "Update a calendar item. Plain fields: omitted = kept; fields paired with a *Provided sentinel are written verbatim when it is true (enables clearing recurrence, switching all-day, editing timezones, clearing the parent with ParentItemIdProvided=true and a null ParentItemId). A location change needs PlaceId, or LocationUnresolved=true to store Location as a label with no place. Offline clients send Idempotency-Key (their command id) + body OccurredAt for replay-safe, last-writer-wins updates.",
         "operationId": "UpdateItem",
         "parameters": [
           {
@@ -1063,8 +1815,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1073,8 +1825,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1129,8 +1881,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1139,8 +1891,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1231,8 +1983,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1241,8 +1993,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1334,7 +2086,7 @@
         "tags": [
           "CalendarItems"
         ],
-        "summary": "Change one occurrence of a recurring item, addressed by its unmodified start (UTC, e.g. 2026-05-31T16:00:00Z). Excluded=true removes it from the series; otherwise StartsAt/EndsAt/Title/Description/Status override the series for that occurrence (omitted = inherit). Replaces the occurrence's previous change.",
+        "summary": "Change one occurrence of a recurring item, addressed by its unmodified start (UTC, e.g. 2026-05-31T16:00:00Z; originalStart from SearchItems). Excluded=true removes it from the series; otherwise StartsAt/EndsAt/Title/Description/Status override the series for that occurrence (omitted = inherit). Replaces the occurrence's previous change.",
         "operationId": "ChangeOccurrence",
         "parameters": [
           {
@@ -1385,16 +2137,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -1407,6 +2149,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1481,12 +2233,106 @@
           "204": {
             "description": "No Content"
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/items/{id}/occurrences/{originalStart}/following": {
+      "post": {
+        "tags": [
+          "CalendarItems"
+        ],
+        "summary": "Change one occurrence of a recurring item and every one after it, addressed by its unmodified start (UTC; originalStart from SearchItems). The series ends before it; a new series continuing it (continuesItemId) takes the rest with Changes applied, or Excluded=true deletes them. At the first occurrence the whole series is updated or deleted instead. SourceKey fixes the new series' id for offline clients; an OccurredAt older than the series' last schedule change is a 409. A one-off added occurrence can't start a series (400).",
+        "operationId": "ChangeFollowingOccurrences",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "originalStart",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeFollowingOccurrencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesSplitDto"
                 }
               }
             }
@@ -1503,6 +2349,36 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1587,16 +2463,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -1609,6 +2475,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1682,6 +2558,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1694,16 +2580,6 @@
           },
           "409": {
             "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1769,8 +2645,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1779,8 +2655,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1854,6 +2730,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1866,16 +2752,6 @@
           },
           "409": {
             "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1941,8 +2817,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1951,8 +2827,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2018,16 +2894,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -2040,6 +2906,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2096,8 +2972,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2106,8 +2982,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2176,8 +3052,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2186,8 +3062,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2245,8 +3121,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2265,8 +3141,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2325,8 +3201,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2335,8 +3211,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2355,8 +3231,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2588,8 +3464,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2598,8 +3474,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2658,8 +3534,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2668,8 +3544,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2753,8 +3629,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2763,8 +3639,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2855,8 +3731,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2865,8 +3741,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2948,8 +3824,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2958,8 +3834,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2991,7 +3867,7 @@
         "tags": [
           "Participation"
         ],
-        "summary": "Invite a contact (must be a Contact id). role = chair|req-participant|opt-participant|non-participant (or the enum name); default req-participant, anything else 400s. A contact already invited is a no-op. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery.",
+        "summary": "Invite a contact (must be a Contact id). role = chair|req-participant|opt-participant|non-participant (or the enum name); default req-participant, anything else 400s. A contact already invited is a no-op. Inviting to an item that had already ended (at occurredAt, else now) also confirms attendance, stamped at the item's end. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery.",
         "operationId": "InviteParticipant",
         "parameters": [
           {
@@ -3050,16 +3926,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -3072,6 +3938,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3101,7 +3977,7 @@
         "tags": [
           "Participation"
         ],
-        "summary": "Add a set of contacts as attendees in one call (add-only). Attended=true also marks them attended (historical backfill). Slim result (additions + already-present count), not the full item.",
+        "summary": "Add a set of contacts as attendees in one call (add-only). Attended omitted = marked attended only when the item has already ended (stamped at its end); true = always; false = never. Slim result (additions + already-present count), not the full item.",
         "operationId": "SetParticipants",
         "parameters": [
           {
@@ -3135,16 +4011,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -3157,6 +4023,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3227,8 +4103,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3237,8 +4113,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3329,16 +4205,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -3351,6 +4217,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3434,8 +4310,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3444,8 +4320,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3529,6 +4405,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -3539,8 +4425,118 @@
               }
             }
           },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/items/{id}/participants/{participationId}/reminder": {
+      "put": {
+        "tags": [
+          "Participation"
+        ],
+        "summary": "Set this participant's own reminder for the item, delivered on their device. mode = Default|Off|Before; required, anything else 400s. minutesBefore (0..40320) is required for Before and rejected otherwise. Last writer wins per participation on occurredAt. Offline clients pass ?occurredAt= + Idempotency-Key for replay-safe delivery.",
+        "operationId": "SetParticipantReminder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "participationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minutesBefore",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "occurredAt",
+            "in": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarItemDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3613,8 +4609,81 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/sync/items": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Paged item feed for offline mirrors. Omit since for a full sync (reset: replace the mirror; no tombstones); later pages and deltas return items the caller can read that changed past the cursor, plus ids of items deleted or no longer visible. Loop while hasMore, persisting cursor between calls.",
+        "operationId": "GetSyncItems",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPageOfItemSyncChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3651,47 +4720,112 @@
         ]
       }
     },
-    "/sync/changes": {
+    "/sync/calendars": {
       "get": {
         "tags": [
           "Sync"
         ],
-        "summary": "Delta feed for offline mirrors: everything the caller can read that changed past the cursor, plus tombstone ids for items deleted or no longer visible. Omit since for a full sync (tombstones suppressed — replace the mirror wholesale); loop while hasMore, persisting cursor between calls.",
-        "operationId": "GetChanges",
-        "parameters": [
-          {
-            "name": "since",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
+        "summary": "Snapshot of the caller's calendars: always reset with every calendar in changed and no cursor; replace the local set on each call.",
+        "operationId": "GetSyncCalendars",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SyncChangesResponse"
+                  "$ref": "#/components/schemas/SyncPageOfContainerDto"
                 }
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/sync/subscribed-events": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Snapshot of the read-only events of every published calendar feed the caller's calendars subscribe to, each with its occurrences expanded over the sync window: always reset with no cursor; replace the local set on each call.",
+        "operationId": "GetSyncSubscribedEvents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPageOfSubscribedEventSyncDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/sync/holidays": {
+      "get": {
+        "tags": [
+          "Sync"
+        ],
+        "summary": "Snapshot of the computed holidays of the caller's Holidays calendars, each with its dates over the sync window: always reset with no cursor; replace the local set on each call.",
+        "operationId": "GetSyncHolidays",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPageOfHolidaySyncDto"
                 }
               }
             }
@@ -4004,6 +5138,10 @@
               "null",
               "array"
             ],
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Recurring items: unmodified starts removed from the series."
           },
           "extraOccurrences": {
@@ -4011,6 +5149,10 @@
               "null",
               "array"
             ],
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Recurring items: one-off starts added to the series."
           },
           "occurrenceOverrides": {
@@ -4030,6 +5172,17 @@
               },
               {
                 "$ref": "#/components/schemas/ItemCategory"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The item's own colour, the same for every occurrence; null ⇒ it draws in its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
               }
             ]
           },
@@ -4061,6 +5214,14 @@
               "null",
               "string"
             ],
+            "format": "uuid"
+          },
+          "continuesItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The series this one continues, when it was split off at one of that series' occurrences.",
             "format": "uuid"
           },
           "tags": {
@@ -4142,6 +5303,7 @@
           "id",
           "isAllDay",
           "start",
+          "isChanged",
           "calendarIds",
           "childCount",
           "etag"
@@ -4185,6 +5347,18 @@
             ],
             "format": "date-time"
           },
+          "originalStart": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The start this occurrence has in the unmodified series — the key its per-occurrence changes and a split\n            address it by. Null when the item doesn't recur.",
+            "format": "date-time"
+          },
+          "isChanged": {
+            "type": "boolean",
+            "description": "This occurrence deviates from its series (moved, renamed, re-described or re-statused)."
+          },
           "calendarIds": {
             "type": "array",
             "items": {
@@ -4200,6 +5374,17 @@
               },
               {
                 "$ref": "#/components/schemas/ItemCategory"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The item's own colour; null ⇒ it draws in its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
               }
             ]
           },
@@ -4263,6 +5448,17 @@
               }
             ]
           },
+          "holiday": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Set only on a holiday: a public holiday (red day) or an eve.",
+                "$ref": "#/components/schemas/HolidayKind"
+              }
+            ]
+          },
           "etag": {
             "type": "string"
           }
@@ -4280,6 +5476,7 @@
           "UserCheckIn",
           "DevOps",
           "FoodPlan",
+          "Holidays",
           "Generic"
         ]
       },
@@ -4298,6 +5495,42 @@
             "$ref": "#/components/schemas/CalendarEntryStatus"
           }
         }
+      },
+      "ChangeFollowingOccurrencesRequest": {
+        "type": "object",
+        "properties": {
+          "excluded": {
+            "type": "boolean",
+            "description": "Delete the occurrence and every one after it."
+          },
+          "changes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The update for the continuing series, as for the whole item (omitted fields keep the series' values).",
+                "$ref": "#/components/schemas/UpdateCalendarItemRequest"
+              }
+            ]
+          },
+          "sourceKey": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Client key for the continuing series: its id derives from it, so an offline client knows the id up front and\n            a replay lands on the same series."
+          },
+          "occurredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Client wall-clock of the edit; an edit older than the series' last schedule change is rejected (409).\n            Omitted ⇒ server receive time.",
+            "format": "date-time"
+          }
+        },
+        "description": "Change one occurrence of a recurring item and every one after it. The series ends before that occurrence and,\n            unless bool ChangeFollowingOccurrencesRequest.Excluded, a new series continues from it with UpdateCalendarItemRequest? ChangeFollowingOccurrencesRequest.Changes applied; addressed at the first\n            occurrence it changes or deletes the whole series instead."
       },
       "ChangeOccurrenceRequest": {
         "type": "object",
@@ -4347,7 +5580,7 @@
             "format": "date-time"
           }
         },
-        "description": "Change one occurrence of a recurring item, identified by its unmodified start. bool ChangeOccurrenceRequest.Excluded removes it\n            from the series; otherwise the given members override the series for that occurrence (omitted = inherit). Each change\n            replaces the occurrence's previous one."
+        "description": "Change one occurrence of a recurring item, identified by its unmodified start. bool ChangeOccurrenceRequest.Excluded removes it\n            from the series; otherwise the given members override the series for that occurrence (omitted = inherit). Each change\n            replaces the occurrence's previous one. On an all-day series the times are dates at 00:00Z and DateTimeOffset? ChangeOccurrenceRequest.EndsAt is the\n            last day."
       },
       "CompletenessGap": {
         "required": [
@@ -4473,7 +5706,7 @@
               "null",
               "string"
             ],
-            "description": "Client-supplied provenance/idempotency key (e.g. an import `sourceKey`). When set, the item's stream id\n            is derived from it (DeterministicGuid), so re-creating with the same key is a no-op\n            that returns the existing item — safe batch/import replay. Also becomes the item's external UID. Omit for a random uid."
+            "description": "Client-supplied provenance/idempotency key (e.g. an import `sourceKey`). When set, the item's stream id\n            is derived from it (DeterministicGuid), so re-creating with the same key is a no-op\n            that returns the existing item — safe batch/import replay. A key pinning another principal's item the caller can't read (or a deleted one\n            in no calendar the caller can write) is a 403. Also becomes the item's external UID. Omit for a random uid."
           },
           "parentItemId": {
             "type": [
@@ -4507,7 +5740,7 @@
               "null",
               "string"
             ],
-            "description": "Free-text location resolved server-side to a LupiraGeoApi place (fail-closed if geo is up but can't resolve).\n            Prefer Guid? CreateCalendarItemRequest.PlaceId when you have already resolved/vetted the place (places-first imports) — then string? CreateCalendarItemRequest.Location\n            is used only as the display label."
+            "description": "The location's display label. Requires Guid? CreateCalendarItemRequest.PlaceId unless bool CreateCalendarItemRequest.LocationUnresolved is set;\n            free text alone is rejected."
           },
           "placeId": {
             "type": [
@@ -4516,6 +5749,10 @@
             ],
             "description": "A pre-resolved LupiraGeoApi place id, kept with string? CreateCalendarItemRequest.Location as its label. Checked against geo: an\n            unknown id is rejected, a merged-away id is stored as its survivor.",
             "format": "uuid"
+          },
+          "locationUnresolved": {
+            "type": "boolean",
+            "description": "Keep string? CreateCalendarItemRequest.Location as a label with no place (the caller couldn't resolve it); geo is not called.\n            Cannot be combined with Guid? CreateCalendarItemRequest.PlaceId."
           },
           "status": {
             "type": [
@@ -4582,6 +5819,17 @@
               "type": "string"
             }
           },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The item's own colour for every occurrence. Omit to draw it in its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
           "startPrecision": {
             "oneOf": [
               {
@@ -4637,7 +5885,7 @@
             ]
           }
         },
-        "description": "Create an item via REST/MCP. `CalendarId` optional — when set, the item is accepted into that calendar;\n            when null, the item is created unfiled (e.g. an automated source) for later curation. `Location` is free text\n            resolved to a <see cref=\"!:LupiraCalApi.Core.Domain.Place\" />. `Category`/`Status` are the enum names."
+        "description": "Create an item via REST/MCP. `CalendarId` optional — when set, the item is accepted into that calendar;\n            when null, the item is created unfiled (e.g. an automated source) for later curation. A location is a resolved\n            `PlaceId`, or free text with `LocationUnresolved`. `Category`/`Status` are the enum names."
       },
       "CreateCalendarItemsBatchRequest": {
         "required": [
@@ -4761,6 +6009,33 @@
         },
         "description": "Many references of one kind linked to one item in a single call (e.g. an album's photos to its event)."
       },
+      "CreateSubscriptionRequest": {
+        "required": [
+          "feedUrl",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "feedUrl": {
+            "type": "string",
+            "description": "The published feed's address: http, https or webcal."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "1–100 characters."
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          }
+        }
+      },
       "DatePrecision": {
         "enum": [
           "Exact",
@@ -4825,6 +6100,50 @@
           }
         },
         "description": "Grant a member access to a container, identified by their login `Email` (provisioned if they have\n            not logged in yet). `Access` is `owner` (default), `read-write`, or `read` — case-insensitive."
+      },
+      "HolidayKind": {
+        "enum": [
+          "PublicHoliday",
+          "Eve"
+        ]
+      },
+      "HolidaySyncDto": {
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "calendarIds",
+          "dates"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/HolidayKind"
+          },
+          "calendarIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The caller's Holidays calendars it shows in."
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "description": "A holiday for an offline mirror, with its all-day dates over the sync window."
       },
       "HotspotDto": {
         "required": [
@@ -4941,7 +6260,8 @@
           "invitedAt",
           "respondedAt",
           "attendedAt",
-          "leftAt"
+          "leftAt",
+          "reminder"
         ],
         "type": "object",
         "properties": {
@@ -4986,6 +6306,17 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "reminder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Null = the default reminder, delivered on the participant's device.",
+                "$ref": "#/components/schemas/ParticipantReminderDto"
+              }
+            ]
           }
         },
         "description": "One attendee's participation, composed from the participation events."
@@ -5013,7 +6344,7 @@
             "format": "uuid"
           },
           "status": {
-            "type": "string"
+            "$ref": "#/components/schemas/ItemBatchStatus"
           },
           "error": {
             "type": [
@@ -5022,7 +6353,17 @@
             ]
           }
         },
-        "description": "Per-item outcome of a batch create, aligned index-for-index with the request. `Status` is\n            `created` | `existed` (idempotent hit on SourceKey) | `invalid` (see `Error`)."
+        "description": "Per-item outcome of a batch create, aligned index-for-index with the request. `Status` is\n            `Created` | `Existed` (idempotent hit on SourceKey) | `Forbidden` (no access to the calendar, or the SourceKey\n            belongs to an item the caller can't access; no `ItemId`) | `Invalid` (see `Error`) | `Unavailable`\n            (a place couldn't be verified with geo; retry the item)."
+      },
+      "ItemBatchStatus": {
+        "enum": [
+          "Created",
+          "Existed",
+          "Forbidden",
+          "Invalid",
+          "Unavailable"
+        ],
+        "description": "Per-item outcome of a batch create."
       },
       "ItemCategory": {
         "enum": [
@@ -5037,6 +6378,22 @@
           "Activity",
           "Focus",
           "Chore"
+        ],
+        "description": "What a calendar event is (its semantic identity). Reservation/travel/presence specifics are carried by\n            composable optionals on the item (see ItemDetails), not by this discriminator."
+      },
+      "ItemColor": {
+        "enum": [
+          "Red",
+          "Orange",
+          "Yellow",
+          "Green",
+          "Teal",
+          "Blue",
+          "Indigo",
+          "Purple",
+          "Pink",
+          "Brown",
+          "Graphite"
         ]
       },
       "ItemDetails": {
@@ -5100,6 +6457,113 @@
           }
         },
         "description": "Composable detail input for create/update. BookingDetail? ItemDetailsRequest.Booking (reservation/confirmation) attaches to any category;\nTravelLegRequest? ItemDetailsRequest.Travel applies to a `Trip` (its `ToPlace`/`FromPlace` are free-text labels resolved to a\na LupiraGeoApi place, like `Location`). A presence/availability segment is authored via the request's top-level\n`Availability` field, not here. On update, a supplied member replaces that member wholesale; omitted members are kept."
+      },
+      "ItemDraftDto": {
+        "required": [
+          "sourceKey",
+          "isAllDay"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceKey": {
+            "type": "string",
+            "description": "Your key for this event of the file; create with it as `SourceKey` so re-reading the same file creates nothing new."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ItemStatus"
+              }
+            ]
+          },
+          "category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ItemCategory"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
+          "isAllDay": {
+            "type": "boolean"
+          },
+          "startsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "startDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "endDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "startTimezone": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "IANA zone of a timed item when the file names one."
+          },
+          "recurrenceRule": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Free-text place label; resolve it to a place before creating the item."
+          }
+        },
+        "description": "An unsaved item read from a calendar file. Field names match CreateCalendarItemRequest."
       },
       "ItemPrompt": {
         "required": [
@@ -5170,7 +6634,24 @@
           "Tentative",
           "Confirmed",
           "Cancelled"
-        ]
+        ],
+        "description": "Whether an item or occurrence is tentative, confirmed or cancelled."
+      },
+      "ItemSyncChange": {
+        "required": [
+          "item",
+          "guards"
+        ],
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/CalendarItemDto"
+          },
+          "guards": {
+            "$ref": "#/components/schemas/SectionGuardsDto"
+          }
+        },
+        "description": "A changed item: the full DTO plus its section guards."
       },
       "JsonObject": {
         "type": "object"
@@ -5220,7 +6701,7 @@
             "format": "uuid"
           }
         },
-        "description": "Ties a projected occurrence back to the entity it was derived from — the birthday occurrence's\n            Guid OccurrenceOrigin.SourceId is the contact whose birthday it is."
+        "description": "Ties a projected occurrence back to the entity it was derived from: Guid OccurrenceOrigin.SourceId is the contact\n            whose birthday it is, the subscription whose read-only feed event it is, or the holiday itself."
       },
       "OccurrenceOverride": {
         "required": [
@@ -5281,11 +6762,13 @@
             ]
           }
         },
-        "description": "A change to one occurrence of a recurring item, identified by the start it would have had unchanged\n            (DateTimeOffset OccurrenceOverride.OriginalStart, UTC; an all-day series uses the date at 00:00Z). Null members inherit from the series;\n            ItemStatus.Cancelled drops the occurrence."
+        "description": "A change to one occurrence of a recurring item, identified by the start it would have had unchanged\n            (DateTimeOffset OccurrenceOverride.OriginalStart, UTC; an all-day series uses the date at 00:00Z, and DateTimeOffset? OccurrenceOverride.EndsAt is then the inclusive\n            last day at 00:00Z). Null members inherit from the series; ItemStatus.Cancelled drops the occurrence."
       },
       "OriginKind": {
         "enum": [
-          "Birthday"
+          "Birthday",
+          "Subscription",
+          "Holiday"
         ],
         "description": "What a read-time-projected occurrence was synthesized from."
       },
@@ -5298,6 +6781,7 @@
           "Summary",
           "Question",
           "Relation",
+          "Place",
           "None"
         ],
         "description": "The ProposedAction kind a run is contracted to yield (assistant-api validates against it; cal-api only stores it)."
@@ -5337,6 +6821,26 @@
           }
         },
         "description": "The result of granting a member access to a container: who now has what access on which container."
+      },
+      "ParticipantReminderDto": {
+        "required": [
+          "mode",
+          "minutesBefore"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ReminderMode"
+          },
+          "minutesBefore": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A participant's own reminder for an item; `MinutesBefore` is set only for `Before`."
       },
       "ParticipationRef": {
         "required": [
@@ -5404,7 +6908,7 @@
             "format": "double"
           }
         },
-        "description": "One contact's participation across the caller's readable calendars: how many items they attend(ed), the most\n            recent occurrence start (past or planned), and a score — interaction weighted by recency (each past\n            occurrence 0.5^(age / 90 days), the next planned one 1). A ranking signal for pickers/resolvers, not an ACL surface."
+        "description": "One contact's participation across the caller's readable calendars: how many items they took part in that\n            have started, the latest started occurrence's start, and a score — interaction weighted by recency (each past\n            occurrence 0.5^(age / 90 days), the next planned one 1). Declined and withdrawn participations and cancelled items don't\n            count. A ranking signal for pickers/resolvers, not an ACL surface."
       },
       "PingDto": {
         "required": [
@@ -5430,6 +6934,89 @@
           }
         },
         "description": "The claims a caller's token resolved to, echoed for cross-service auth-seam probes.\n            Returning the audiences (not a bare 200) lets a failing consumer see which half of the seam\n            is misconfigured."
+      },
+      "PlaceCategoryUsageDto": {
+        "required": [
+          "category",
+          "eventCount",
+          "lastDay"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ItemCategory"
+          },
+          "eventCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "PlaceCompanionDto": {
+        "required": [
+          "contactId",
+          "eventCount"
+        ],
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PlaceUsageDto": {
+        "required": [
+          "placeId",
+          "eventCount",
+          "lastDay",
+          "byCategory",
+          "companions"
+        ],
+        "type": "object",
+        "properties": {
+          "placeId": {
+            "type": "string",
+            "description": "The LupiraGeoApi place; a merged-away id reports its survivor.",
+            "format": "uuid"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventCount": {
+            "type": "integer",
+            "description": "Event occurrences here, recurrences expanded.",
+            "format": "int32"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceCategoryUsageDto"
+            }
+          },
+          "companions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceCompanionDto"
+            }
+          }
+        },
+        "description": "How the caller's events have used one place: as their location or a travel endpoint."
       },
       "PresenceDetail": {
         "required": [
@@ -5559,13 +7146,14 @@
             ]
           }
         },
-        "description": "A reference the fired payload acts on. `Id` for Event/Contact/Task; `Url` for External."
+        "description": "A reference the fired payload acts on. `Id` for Event/Contact/Task/Place; `Url` for External."
       },
       "RefKind": {
         "enum": [
           "Event",
           "Contact",
           "Task",
+          "Place",
           "External"
         ],
         "description": "What a Ref points at."
@@ -5613,6 +7201,14 @@
           }
         }
       },
+      "ReminderMode": {
+        "enum": [
+          "Default",
+          "Off",
+          "Before"
+        ],
+        "description": "How a participant wants to be reminded of an item: the device's default, never, or a set lead time."
+      },
       "SectionGuardDto": {
         "required": [
           "ts",
@@ -5636,7 +7232,8 @@
           "core",
           "metadata",
           "payload",
-          "filing"
+          "filing",
+          "reminders"
         ],
         "type": "object",
         "properties": {
@@ -5654,9 +7251,41 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/SectionGuardDto"
             }
+          },
+          "reminders": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SectionGuardDto"
+            }
           }
         },
-        "description": "Per-section guards for an item: core fields, metadata, the XOR payload, and per-calendar filing."
+        "description": "Per-section guards for an item: core fields, metadata, the XOR payload, per-calendar filing, and\n            per-participation reminders (keyed by participation id, only those ever set)."
+      },
+      "SeriesSplitDto": {
+        "type": "object",
+        "properties": {
+          "earlier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CalendarItemDto"
+              }
+            ]
+          },
+          "following": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CalendarItemDto"
+              }
+            ]
+          }
+        },
+        "description": "The outcome of changing following occurrences: the series up to them (null when none is left) and the series\n            that continues from them (null when they were deleted)."
       },
       "SetItemActionRequest": {
         "required": [
@@ -5780,10 +7409,13 @@
             }
           },
           "attended": {
-            "type": "boolean"
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         },
-        "description": "Add a set of contacts as attendees of an item in one call (add-only — does not remove existing attendees).\n            `Attended` also marks them attended (for historical/backfilled events); pass false for a live invite flow."
+        "description": "Add a set of contacts as attendees of an item in one call (add-only — does not remove existing attendees).\n            `Attended`: omitted marks them attended only when the item has already ended (stamped at its end); true always\n            marks them attended; false never does."
       },
       "SetParticipantsResult": {
         "required": [
@@ -5810,23 +7442,249 @@
         },
         "description": "Slim result of `set_participants` — the additions and how many were already present. Deliberately not the\n            full item DTO (which would echo the whole, growing attendee list on every call)."
       },
-      "SyncChangeDto": {
+      "SubscribedEventDto": {
         "required": [
-          "item",
-          "guards"
+          "id",
+          "subscriptionId",
+          "subscriptionName",
+          "calendarId",
+          "title",
+          "isAllDay",
+          "start",
+          "status",
+          "isRecurring"
         ],
         "type": "object",
         "properties": {
-          "item": {
-            "$ref": "#/components/schemas/CalendarItemDto"
+          "id": {
+            "type": "string",
+            "format": "uuid"
           },
-          "guards": {
-            "$ref": "#/components/schemas/SectionGuardsDto"
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscriptionName": {
+            "type": "string"
+          },
+          "calendarId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "locationLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isAllDay": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ItemStatus"
+          },
+          "isRecurring": {
+            "type": "boolean"
           }
         },
-        "description": "A changed item: the full DTO plus its section guards."
+        "description": "One read-only event of a subscribed feed. DateTimeOffset SubscribedEventDto.Start/DateTimeOffset? SubscribedEventDto.End are its first occurrence; an\n            all-day end is the inclusive last day at 00:00Z."
       },
-      "SyncChangesResponse": {
+      "SubscribedEventSyncDto": {
+        "required": [
+          "id",
+          "subscriptionId",
+          "calendarId",
+          "title",
+          "isAllDay",
+          "status",
+          "etag",
+          "occurrences"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "calendarId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "locationLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isAllDay": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ItemStatus"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The subscription's colour; null ⇒ the calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
+          "etag": {
+            "type": "string"
+          },
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscribedOccurrenceDto"
+            }
+          }
+        },
+        "description": "A subscribed event for an offline mirror, with its occurrences already expanded over the sync window."
+      },
+      "SubscribedOccurrenceDto": {
+        "required": [
+          "start"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "originalStart": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its start in the unmodified series; null when the event doesn't recur.",
+            "format": "date-time"
+          }
+        },
+        "description": "One occurrence of a subscribed event; an all-day end is the inclusive last day at 00:00Z."
+      },
+      "SubscriptionDto": {
+        "required": [
+          "id",
+          "calendarId",
+          "displayName",
+          "sourceHost",
+          "nextRefreshAt",
+          "eventCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "calendarId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The colour its events draw in; null ⇒ the calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
+          "sourceHost": {
+            "type": "string"
+          },
+          "nextRefreshAt": {
+            "type": "string",
+            "description": "When the feed is next fetched; at or before now while a refresh is pending.",
+            "format": "date-time"
+          },
+          "lastAttemptAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null until the first fetch attempt.",
+            "format": "date-time"
+          },
+          "lastSyncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null until the first successful fetch.",
+            "format": "date-time"
+          },
+          "lastError": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Why the last fetch failed; null after a success.",
+                "$ref": "#/components/schemas/SubscriptionError"
+              }
+            ]
+          },
+          "eventCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "A published calendar feed shown in a calendar. Only the feed's host is returned: a private feed address works\n            like a password."
+      },
+      "SubscriptionError": {
+        "enum": [
+          "Unreachable",
+          "Rejected",
+          "NotACalendar",
+          "TooLarge",
+          "Blocked"
+        ]
+      },
+      "SyncPageOfContainerDto": {
         "required": [
           "cursor",
           "hasMore",
@@ -5843,13 +7701,12 @@
             "type": "boolean"
           },
           "reset": {
-            "type": "boolean",
-            "description": "Stream restarted from zero (no `since`, or readable calendars changed): a full sync from here."
+            "type": "boolean"
           },
           "changed": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SyncChangeDto"
+              "$ref": "#/components/schemas/ContainerDto"
             }
           },
           "deleted": {
@@ -5857,11 +7714,115 @@
             "items": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Ids filed to a readable calendar but no longer visible (deleted, or no accepted membership). Unknown\n            ids are safe to ignore."
+            }
           }
         },
-        "description": "One page of the changes feed. `Cursor` is opaque — hand it back as `?since=`; loop while\n            `HasMore`. A full sync (no `since`, or a `Reset`) streams every live visible item and suppresses\n            tombstones — the client replaces its mirror wholesale and rebases pending work."
+        "description": "One page of a `/sync/*` feed. `reset` starts a full sync: rows the full sync never mentions are gone."
+      },
+      "SyncPageOfHolidaySyncDto": {
+        "required": [
+          "cursor",
+          "hasMore",
+          "reset",
+          "changed",
+          "deleted"
+        ],
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "reset": {
+            "type": "boolean"
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HolidaySyncDto"
+            }
+          },
+          "deleted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "One page of a `/sync/*` feed. `reset` starts a full sync: rows the full sync never mentions are gone."
+      },
+      "SyncPageOfItemSyncChange": {
+        "required": [
+          "cursor",
+          "hasMore",
+          "reset",
+          "changed",
+          "deleted"
+        ],
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "reset": {
+            "type": "boolean"
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemSyncChange"
+            }
+          },
+          "deleted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "One page of a `/sync/*` feed. `reset` starts a full sync: rows the full sync never mentions are gone."
+      },
+      "SyncPageOfSubscribedEventSyncDto": {
+        "required": [
+          "cursor",
+          "hasMore",
+          "reset",
+          "changed",
+          "deleted"
+        ],
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "reset": {
+            "type": "boolean"
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscribedEventSyncDto"
+            }
+          },
+          "deleted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "One page of a `/sync/*` feed. `reset` starts a full sync: rows the full sync never mentions are gone."
       },
       "TransportMode": {
         "enum": [
@@ -6097,11 +8058,15 @@
               "null",
               "string"
             ],
-            "description": "Re-anchor the location to a resolved LupiraGeoApi place; string? UpdateCalendarItemRequest.Location then carries the display\n            label. Set bool UpdateCalendarItemRequest.PlaceIdProvided with a null value to clear. Free-text-only location changes are rejected\n            (resolve via geo first); an id geo doesn't know is rejected, a merged-away id is stored as its survivor.",
+            "description": "Re-anchor the location to a resolved LupiraGeoApi place; string? UpdateCalendarItemRequest.Location then carries the display\n            label. Set bool UpdateCalendarItemRequest.PlaceIdProvided with a null value to clear the place; its label goes too unless\n            string? UpdateCalendarItemRequest.Location re-sends it. A changed label without a place is rejected unless\n            bool UpdateCalendarItemRequest.LocationUnresolved is set; an id geo doesn't know is rejected, a merged-away id is stored as its survivor.",
             "format": "uuid"
           },
           "placeIdProvided": {
             "type": "boolean"
+          },
+          "locationUnresolved": {
+            "type": "boolean",
+            "description": "Store string? UpdateCalendarItemRequest.Location verbatim as a label with no place (null clears it); geo is not called.\n            Cannot be combined with Guid? UpdateCalendarItemRequest.PlaceId."
           },
           "startsAt": {
             "type": [
@@ -6227,6 +8192,20 @@
               "type": "string"
             }
           },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Recolour the whole item; omitted ⇒ kept. Set bool UpdateCalendarItemRequest.ColorProvided with a null value to reset it to\n            its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
+          "colorProvided": {
+            "type": "boolean"
+          },
           "availability": {
             "oneOf": [
               {
@@ -6271,6 +8250,36 @@
           }
         },
         "description": "Changes a calendar's settings. `DefaultTimezone` is an IANA zone id; it applies to items written later\n            without a zone of their own, never to existing items."
+      },
+      "UpdateSubscriptionRequest": {
+        "required": [
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "description": "1–100 characters."
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Null ⇒ the calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
+              }
+            ]
+          },
+          "feedUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A new feed address restarts the sync; null keeps the current one."
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -6284,31 +8293,37 @@
   },
   "tags": [
     {
-      "name": "Ping"
-    },
-    {
-      "name": "Me"
-    },
-    {
-      "name": "Participation"
+      "name": "CalendarItems"
     },
     {
       "name": "Calendars"
     },
     {
-      "name": "Owners"
-    },
-    {
-      "name": "CalendarItems"
-    },
-    {
-      "name": "Relations"
+      "name": "Curation"
     },
     {
       "name": "Hotspots"
     },
     {
-      "name": "Curation"
+      "name": "Me"
+    },
+    {
+      "name": "Owners"
+    },
+    {
+      "name": "Participation"
+    },
+    {
+      "name": "Ping"
+    },
+    {
+      "name": "Places"
+    },
+    {
+      "name": "Relations"
+    },
+    {
+      "name": "Subscriptions"
     },
     {
       "name": "Sync"

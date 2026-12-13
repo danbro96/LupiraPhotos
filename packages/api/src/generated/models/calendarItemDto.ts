@@ -10,6 +10,7 @@ import type { DatePrecision } from './datePrecision';
 import type { ItemAction } from './itemAction';
 import type { ItemAttendeeDto } from './itemAttendeeDto';
 import type { ItemCategory } from './itemCategory';
+import type { ItemColor } from './itemColor';
 import type { ItemDetails } from './itemDetails';
 import type { ItemPrompt } from './itemPrompt';
 import type { ItemStatus } from './itemStatus';
@@ -43,18 +44,19 @@ export interface CalendarItemDto {
      * Recurring items: unmodified starts removed from the series.
      * @nullable
      */
-  excludedOccurrences?: unknown[] | null;
+  excludedOccurrences?: string[] | null;
   /**
      * Recurring items: one-off starts added to the series.
      * @nullable
      */
-  extraOccurrences?: unknown[] | null;
+  extraOccurrences?: string[] | null;
   /**
      * Recurring items: occurrences that deviate from the series (null members inherit).
      * @nullable
      */
   occurrenceOverrides?: OccurrenceOverride[] | null;
   category?: null | ItemCategory;
+  color?: null | ItemColor;
   details?: null | ItemDetails;
   /** @nullable */
   placeId?: string | null;
@@ -62,6 +64,11 @@ export interface CalendarItemDto {
   locationLabel?: string | null;
   /** @nullable */
   parentItemId?: string | null;
+  /**
+     * The series this one continues, when it was split off at one of that series' occurrences.
+     * @nullable
+     */
+  continuesItemId?: string | null;
   /** @nullable */
   tags?: string[] | null;
   metadata: JsonObject;

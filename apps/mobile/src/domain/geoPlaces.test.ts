@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { GeocodeResultDto } from '@lupira/photos-api/models';
 import { aroundPlaces, dayPlaces, groupTargets, nearBbox, overwriteWarning, placeHeading, relocatedMessage } from './geoPlaces';
 
 const saved = (id: string, label: string, latitude: number | null, longitude: number | null, isFavorite = false) =>
@@ -71,7 +72,11 @@ describe('groupTargets', () => {
       { id: 's2', type: 'Place' as const, name: 'Elsewhere', latitude: 61, longitude: 14 },
       { id: 's3', type: 'Locality' as const, name: 'No coordinates' },
     ];
-    const addresses = [{ displayName: 'Kungsgatan 1, Visby, Gotland', latitude: 57.6, longitude: 18.3, category: 'Other' as never }];
+    const addresses: GeocodeResultDto[] = [{
+      displayName: 'Kungsgatan 1, Visby, Gotland', latitude: 57.6, longitude: 18.3, category: 'Other', isArea: false,
+      countryCode: null, country: null, region: null, locality: null, street: null, houseNumber: null, postcode: null,
+      osmType: null, osmId: null, placeId: null, placeName: null,
+    }];
     const grouped = groupTargets([saved1], suggestions, addresses);
     expect(grouped.places.map((t) => t.label)).toEqual(['Elsewhere']);
     expect(grouped.addresses.map((t) => t.label)).toEqual(['Kungsgatan 1, Visby, Gotland']);

@@ -1120,8 +1120,8 @@
               }
             }
           },
-          "403": {
-            "description": "Forbidden",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1130,8 +1130,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1190,8 +1190,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1200,8 +1200,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1273,8 +1273,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1283,8 +1283,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1346,8 +1346,8 @@
           "204": {
             "description": "No Content"
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1356,8 +1356,8 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1376,8 +1376,8 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1626,15 +1626,65 @@
         "tags": [
           "geo"
         ],
-        "summary": "Text → candidate coordinates + structured address (cached).",
+        "summary": "Address/place → candidate coordinates + structured address. Pass q (free text) or structured fields (street with optional house number, postcode, locality, countryCode; street, or postcode+locality, required). intent=Search (default) resolves via the canonical geocoder (cached) with address autocomplete as a second source; intent=Typeahead asks the address autocomplete only, uncached, biased toward nearLat/nearLon. limit 1–20 (default 5).",
         "operationId": "ForwardGeocode",
         "parameters": [
           {
             "name": "q",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "street",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postcode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locality",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "countryCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "intent",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GeocodeIntent"
+            }
+          },
+          {
+            "name": "nearLat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "nearLon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
             }
           },
           {
@@ -1656,6 +1706,16 @@
                   "items": {
                     "$ref": "#/components/schemas/GeocodeResultDto"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2020,6 +2080,10 @@
               "null",
               "array"
             ],
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Recurring items: unmodified starts removed from the series."
           },
           "extraOccurrences": {
@@ -2027,6 +2091,10 @@
               "null",
               "array"
             ],
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
             "description": "Recurring items: one-off starts added to the series."
           },
           "occurrenceOverrides": {
@@ -2046,6 +2114,17 @@
               },
               {
                 "$ref": "#/components/schemas/ItemCategory"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The item's own colour, the same for every occurrence; null ⇒ it draws in its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
               }
             ]
           },
@@ -2077,6 +2156,14 @@
               "null",
               "string"
             ],
+            "format": "uuid"
+          },
+          "continuesItemId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The series this one continues, when it was split off at one of that series' occurrences.",
             "format": "uuid"
           },
           "tags": {
@@ -2158,6 +2245,7 @@
           "id",
           "isAllDay",
           "start",
+          "isChanged",
           "calendarIds",
           "childCount",
           "etag"
@@ -2201,6 +2289,18 @@
             ],
             "format": "date-time"
           },
+          "originalStart": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The start this occurrence has in the unmodified series — the key its per-occurrence changes and a split\n            address it by. Null when the item doesn't recur.",
+            "format": "date-time"
+          },
+          "isChanged": {
+            "type": "boolean",
+            "description": "This occurrence deviates from its series (moved, renamed, re-described or re-statused)."
+          },
           "calendarIds": {
             "type": "array",
             "items": {
@@ -2216,6 +2316,17 @@
               },
               {
                 "$ref": "#/components/schemas/ItemCategory"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The item's own colour; null ⇒ it draws in its calendar's colour.",
+                "$ref": "#/components/schemas/ItemColor"
               }
             ]
           },
@@ -2276,6 +2387,17 @@
               {
                 "description": "Provenance of a read-time-projected occurrence (e.g. Birthdays → a contact). Null for stored items.",
                 "$ref": "#/components/schemas/OccurrenceOrigin"
+              }
+            ]
+          },
+          "holiday": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Set only on a holiday: a public holiday (red day) or an eve.",
+                "$ref": "#/components/schemas/HolidayKind"
               }
             ]
           },
@@ -2602,12 +2724,30 @@
         ],
         "description": "A field is fully present, weak/partial (0.5), or absent."
       },
+      "GeocodeIntent": {
+        "enum": [
+          "Search",
+          "Typeahead"
+        ]
+      },
       "GeocodeResultDto": {
         "required": [
           "displayName",
           "latitude",
           "longitude",
-          "category"
+          "category",
+          "countryCode",
+          "country",
+          "region",
+          "locality",
+          "street",
+          "houseNumber",
+          "postcode",
+          "isArea",
+          "osmType",
+          "osmId",
+          "placeId",
+          "placeName"
         ],
         "type": "object",
         "properties": {
@@ -2649,6 +2789,28 @@
               "string"
             ]
           },
+          "street": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "houseNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postcode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isArea": {
+            "type": "boolean",
+            "description": "A settlement or administrative area rather than a venue or address."
+          },
           "osmType": {
             "type": [
               "null",
@@ -2662,9 +2824,23 @@
               "integer"
             ],
             "format": "int64"
+          },
+          "placeId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reverse only: the nearest verified gazetteer place within 50 m of the queried point.",
+            "format": "uuid"
+          },
+          "placeName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "A geocoding hit — a coordinate + display label + best-effort structured address and category. Coarse by\n            design (coordinates are quantized to the cache grid)."
+        "description": "A geocoding hit — a coordinate + display label + best-effort structured address and category."
       },
       "GeotagSource": {
         "enum": [
@@ -2702,6 +2878,12 @@
         "enum": [
           "Spike",
           "Repeat"
+        ]
+      },
+      "HolidayKind": {
+        "enum": [
+          "PublicHoliday",
+          "Eve"
         ]
       },
       "ItemAction": {
@@ -2748,7 +2930,8 @@
           "invitedAt",
           "respondedAt",
           "attendedAt",
-          "leftAt"
+          "leftAt",
+          "reminder"
         ],
         "type": "object",
         "properties": {
@@ -2793,6 +2976,17 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "reminder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Null = the default reminder, delivered on the participant's device.",
+                "$ref": "#/components/schemas/ParticipantReminderDto"
+              }
+            ]
           }
         },
         "description": "One attendee's participation, composed from the participation events."
@@ -2810,6 +3004,22 @@
           "Activity",
           "Focus",
           "Chore"
+        ],
+        "description": "What a calendar event is (its semantic identity). Reservation/travel/presence specifics are carried by\n            composable optionals on the item (see ItemDetails), not by this discriminator."
+      },
+      "ItemColor": {
+        "enum": [
+          "Red",
+          "Orange",
+          "Yellow",
+          "Green",
+          "Teal",
+          "Blue",
+          "Indigo",
+          "Purple",
+          "Pink",
+          "Brown",
+          "Graphite"
         ]
       },
       "ItemDetails": {
@@ -2917,7 +3127,8 @@
           "Tentative",
           "Confirmed",
           "Cancelled"
-        ]
+        ],
+        "description": "Whether an item or occurrence is tentative, confirmed or cancelled."
       },
       "JsonObject": {
         "type": "object"
@@ -2983,7 +3194,7 @@
             "format": "uuid"
           }
         },
-        "description": "Ties a projected occurrence back to the entity it was derived from — the birthday occurrence's\n            Guid OccurrenceOrigin.SourceId is the contact whose birthday it is."
+        "description": "Ties a projected occurrence back to the entity it was derived from: Guid OccurrenceOrigin.SourceId is the contact\n            whose birthday it is, the subscription whose read-only feed event it is, or the holiday itself."
       },
       "OccurrenceOverride": {
         "required": [
@@ -3044,11 +3255,13 @@
             ]
           }
         },
-        "description": "A change to one occurrence of a recurring item, identified by the start it would have had unchanged\n            (DateTimeOffset OccurrenceOverride.OriginalStart, UTC; an all-day series uses the date at 00:00Z). Null members inherit from the series;\n            ItemStatus.Cancelled drops the occurrence."
+        "description": "A change to one occurrence of a recurring item, identified by the start it would have had unchanged\n            (DateTimeOffset OccurrenceOverride.OriginalStart, UTC; an all-day series uses the date at 00:00Z, and DateTimeOffset? OccurrenceOverride.EndsAt is then the inclusive\n            last day at 00:00Z). Null members inherit from the series; ItemStatus.Cancelled drops the occurrence."
       },
       "OriginKind": {
         "enum": [
-          "Birthday"
+          "Birthday",
+          "Subscription",
+          "Holiday"
         ],
         "description": "What a read-time-projected occurrence was synthesized from."
       },
@@ -3061,9 +3274,30 @@
           "Summary",
           "Question",
           "Relation",
+          "Place",
           "None"
         ],
         "description": "The ProposedAction kind a run is contracted to yield (assistant-api validates against it; cal-api only stores it)."
+      },
+      "ParticipantReminderDto": {
+        "required": [
+          "mode",
+          "minutesBefore"
+        ],
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ReminderMode"
+          },
+          "minutesBefore": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A participant's own reminder for an item; `MinutesBefore` is set only for `Before`."
       },
       "ParticipationRole": {
         "enum": [
@@ -3978,13 +4212,14 @@
             ]
           }
         },
-        "description": "A reference the fired payload acts on. `Id` for Event/Contact/Task; `Url` for External."
+        "description": "A reference the fired payload acts on. `Id` for Event/Contact/Task/Place; `Url` for External."
       },
       "RefKind": {
         "enum": [
           "Event",
           "Contact",
           "Task",
+          "Place",
           "External"
         ],
         "description": "What a Ref points at."
@@ -4142,6 +4377,14 @@
           }
         }
       },
+      "ReminderMode": {
+        "enum": [
+          "Default",
+          "Off",
+          "Before"
+        ],
+        "description": "How a participant wants to be reminded of an item: the device's default, never, or a set lead time."
+      },
       "SavedPlaceDto": {
         "required": [
           "id",
@@ -4178,10 +4421,14 @@
           "label": {
             "type": "string"
           },
-          "icon": {
-            "type": [
-              "null",
-              "string"
+          "category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceCategory"
+              }
             ]
           },
           "notes": {

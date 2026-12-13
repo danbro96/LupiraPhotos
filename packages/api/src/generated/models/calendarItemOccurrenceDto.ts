@@ -5,7 +5,9 @@
  * OpenAPI spec version: v1
  */
 import type { CompletenessScore } from './completenessScore';
+import type { HolidayKind } from './holidayKind';
 import type { ItemCategory } from './itemCategory';
+import type { ItemColor } from './itemColor';
 import type { ItemStatus } from './itemStatus';
 import type { OccurrenceOrigin } from './occurrenceOrigin';
 
@@ -24,9 +26,18 @@ export interface CalendarItemOccurrenceDto {
   start: string;
   /** @nullable */
   end?: string | null;
+  /**
+     * The start this occurrence has in the unmodified series — the key its per-occurrence changes and a split
+     *             address it by. Null when the item doesn't recur.
+     * @nullable
+     */
+  originalStart?: string | null;
+  /** This occurrence deviates from its series (moved, renamed, re-described or re-statused). */
+  isChanged: boolean;
   /** Accepted calendar memberships, limited to calendars the caller can read. */
   calendarIds: string[];
   category?: null | ItemCategory;
+  color?: null | ItemColor;
   status?: null | ItemStatus;
   /** @nullable */
   tags?: string[] | null;
@@ -41,5 +52,6 @@ export interface CalendarItemOccurrenceDto {
   childCount: number;
   completeness?: null | CompletenessScore;
   origin?: null | OccurrenceOrigin;
+  holiday?: null | HolidayKind;
   etag: string;
 }
