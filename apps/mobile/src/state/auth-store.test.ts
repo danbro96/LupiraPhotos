@@ -16,15 +16,14 @@ vi.mock('expo-secure-store', () => ({
 vi.mock('expo-auth-session', () => ({ fetchDiscoveryAsync: vi.fn() }));
 vi.mock('@danbro96/lupira-expo-diagnostics/log', () => ({ logDebug: vi.fn(), detach: vi.fn() }));
 vi.mock('react-native', () => ({ AppState: {} }));
-vi.mock('@sentry/react-native', () => ({ setUser: vi.fn() }));
-vi.mock('expo-crypto', () => ({ CryptoDigestAlgorithm: { SHA256: 'SHA-256' }, digestStringAsync: vi.fn(() => Promise.resolve('hash')) }));
+vi.mock('@danbro96/lupira-expo-diagnostics/sentryUser', () => ({ setSentryUser: vi.fn(async () => undefined) }));
 vi.mock('../data/auth/oidc', () => ({ oidc: { refreshTokens: vi.fn() } }));
 
 const tx = { run: vi.fn() };
 vi.mock('../data/db/expoDb', () => ({ getDb: () => Promise.resolve({ exclusive: (fn: (t: typeof tx) => Promise<void>) => fn(tx) }) }));
 vi.mock('./queryClient', () => ({ queryClient: { clear: vi.fn() } }));
 
-import * as Sentry from '@sentry/react-native';
+import { setSentryUser } from '@danbro96/lupira-expo-diagnostics/sentryUser';
 import { geoReady, useAuth } from './auth-store';
 import { queryClient } from './queryClient';
 
@@ -43,7 +42,7 @@ describe('auth store', () => {
     expect(store.get('lupira.photos.userSub')).toBe('user@test');
     expect(queryClient.clear).toHaveBeenCalledTimes(1);
     expect(tx.run).toHaveBeenCalledWith('DELETE FROM photo_upload_queue');
-    await vi.waitFor(() => expect(Sentry.setUser).toHaveBeenCalledWith({ id: 'hash' }));
+    expect(setSentryUser).toHaveBeenCalledWith('user@test');
   });
 });
 
