@@ -1,7 +1,9 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createItemRelationsBatch, deleteItemRelationsBatch, getListRelationEdgesQueryKey } from '@lupira/photos-api/query/cal';
-import { clearPhotoLocation, deletePhoto, emptyPhotoTrash, getListPhotosQueryKey, relocatePhotos, restorePhoto, trashPhoto } from '@lupira/photos-api/query/photo';
+import {
+  clearPhotoLocation, deletePhoto, emptyPhotoTrash, getListPhotosInfiniteQueryKey, getListPhotosQueryKey, relocatePhotos, restorePhoto, trashPhoto,
+} from '@lupira/photos-api/query/photo';
 import { PHOTO_LINK } from '@danbro96/lupira-domain-photos/photoLinks';
 import type { LocationState, RelocateTarget } from '@lupira/photos-domain/photoLocation';
 import { clearInParallel, REDERIVE_DELAYS_MS, relocateInChunks, undoRelocate } from './locationCalls';
@@ -18,6 +20,7 @@ export function usePhotoActions() {
   const queryClient = useQueryClient();
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: getListPhotosQueryKey().slice(0, 1) });
+    queryClient.invalidateQueries({ queryKey: getListPhotosInfiniteQueryKey().slice(0, 2) });
     queryClient.invalidateQueries({ queryKey: getListRelationEdgesQueryKey() });
   };
   const [pending, setPending] = useState(0);

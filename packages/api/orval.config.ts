@@ -12,6 +12,9 @@ const service = resourceInvalidation();
 
 export default defineConfig(
   bffClients('../../openapi/LupiraPhotosBff.json', {
+    operations: {
+      ListPhotos: { query: { useInfinite: true, useInfiniteQueryParam: 'cursor' } },
+    },
     query: {
       mutationInvalidates: (context) => [
         ...service(context),

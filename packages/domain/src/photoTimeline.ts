@@ -1,4 +1,5 @@
-import { parseYmd, ymd } from '@danbro96/lupira-domain-core/time';
+import { parseDay } from '@danbro96/lupira-domain-core/temporal';
+import { parseYmd } from '@danbro96/lupira-domain-core/time';
 
 /** The galleries' time navigation: `/photos/stats` month counts grouped by year, and the local day
  *  bounds a year or month selects — the same 'yyyy-MM-dd' vocabulary a map pin hands over. */
@@ -44,15 +45,15 @@ export function yearRange(year: string): DayRange {
 }
 
 export function monthRange(key: string): DayRange {
-  const [y, m] = key.split('-').map(Number);
-  return { from: `${key}-01`, to: ymd(new Date(y, m, 0)) };
+  const ym = Temporal.PlainYearMonth.from(key);
+  return { from: `${key}-01`, to: ym.toPlainDate({ day: ym.daysInMonth }).toString() };
 }
 
 export type WholeSpan = { kind: 'year'; year: string } | { kind: 'month'; key: string };
 
 /** Whether a day range is exactly one calendar year or month — how the timeline marks what is selected. */
 export function wholeSpan(from: string, to: string): WholeSpan | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return null;
+  if (!parseDay(from)) return null;
   const year = yearRange(from.slice(0, 4));
   if (from === year.from && to === year.to) return { kind: 'year', year: from.slice(0, 4) };
   const month = monthRange(from.slice(0, 7));

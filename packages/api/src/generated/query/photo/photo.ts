@@ -6,6 +6,7 @@
  */
 import {
   matchQuery,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient
@@ -13,13 +14,17 @@ import {
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -137,7 +142,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof declarePhoto>>, variables: DeclarePhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -197,11 +202,84 @@ export const listPhotos = async (params?: ListPhotosParams, options?: Parameters
 
 
 
+export const getListPhotosInfiniteQueryKey = (params?: ListPhotosParams,) => {
+    return [
+    'infinite', 'photo-api','photos', ...(params ? [params] : [])
+    ] as const;
+    }
+
 export const getListPhotosQueryKey = (params?: ListPhotosParams,) => {
     return [
     'photo-api','photos', ...(params ? [params] : [])
     ] as const;
     }
+
+
+export const getListPhotosInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof listPhotos>>, ListPhotosParams['cursor']>, TError = ProblemDetails>(params?: ListPhotosParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData, QueryKey, ListPhotosParams['cursor']>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPhotosInfiniteQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPhotos>>, QueryKey, ListPhotosParams['cursor']> = ({ signal, pageParam }) => listPhotos({...params, 'cursor': pageParam ?? params?.['cursor']}, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData, QueryKey, ListPhotosParams['cursor']> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPhotosInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof listPhotos>>>
+export type ListPhotosInfiniteQueryError = ProblemDetails
+
+
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
+export function useListPhotosInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listPhotos>>, ListPhotosParams['cursor']>, TError = ProblemDetails>(
+ params: undefined |  ListPhotosParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData, QueryKey, ListPhotosParams['cursor']>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPhotos>>,
+          TError,
+          Awaited<ReturnType<typeof listPhotos>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
+export function useListPhotosInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listPhotos>>, ListPhotosParams['cursor']>, TError = ProblemDetails>(
+ params?: ListPhotosParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData, QueryKey, ListPhotosParams['cursor']>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPhotos>>,
+          TError,
+          Awaited<ReturnType<typeof listPhotos>>, QueryKey
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
+export function useListPhotosInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listPhotos>>, ListPhotosParams['cursor']>, TError = ProblemDetails>(
+ params?: ListPhotosParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData, QueryKey, ListPhotosParams['cursor']>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List assets (keyset-paged, newest taken first by default) with presigned thumbnail URLs. certainty=Approximate lists positions to review; trashed=true lists only the trash. */
+export function useListPhotosInfinite<TData = InfiniteData<Awaited<ReturnType<typeof listPhotos>>, ListPhotosParams['cursor']>, TError = ProblemDetails>(
+ params?: ListPhotosParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData, QueryKey, ListPhotosParams['cursor']>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPhotosInfiniteQueryOptions(params,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
 
 
 export const getListPhotosQueryOptions = <TData = Awaited<ReturnType<typeof listPhotos>>, TError = ProblemDetails>(params?: ListPhotosParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
@@ -321,7 +399,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof completePhotoUpload>>, variables: CompletePhotoUploadMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -398,7 +476,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof reprocessPhoto>>, variables: ReprocessPhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -475,7 +553,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof trashPhoto>>, variables: TrashPhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -552,7 +630,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof restorePhoto>>, variables: RestorePhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -629,7 +707,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof lookupPhotos>>, variables: LookupPhotosMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1013,7 +1091,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof deletePhoto>>, variables: DeletePhotoMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1090,7 +1168,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof clearPhotoLocation>>, variables: ClearPhotoLocationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1167,7 +1245,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof relocatePhotos>>, variables: RelocatePhotosMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };
@@ -1244,7 +1322,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof emptyPhotoTrash>>, variables: void, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getListPhotosInfiniteQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };

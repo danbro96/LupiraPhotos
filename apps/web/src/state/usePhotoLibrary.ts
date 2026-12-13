@@ -1,7 +1,7 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { getListPhotosQueryKey, listPhotos, lookupPhotos, useGetPhotoStats } from '@lupira/photos-api/query/photo';
+import { getListPhotosQueryKey, lookupPhotos, useGetPhotoStats, useListPhotosInfinite } from '@lupira/photos-api/query/photo';
 import { groupByDay as groupDays, photoDayLabel, photoEventLinks, THUMB_SAFE_STALE_MS, type DayGroup } from '@lupira/photos-domain/photoFormat';
 import { PHOTO_LINK } from '@danbro96/lupira-domain-photos/photoLinks';
 import { filterPhotos } from '@lupira/photos-domain/photoFilter';
@@ -68,14 +68,14 @@ export function usePhotoLibrary(filters: PhotoFilters) {
     limit: PHOTO_PAGE_SIZE,
   };
 
-  const query = useInfiniteQuery({
-    queryKey: [...getListPhotosQueryKey(params), 'infinite'],
-    queryFn: ({ pageParam, signal }) => listPhotos({ ...params, cursor: pageParam }, { signal }),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => last.nextCursor ?? undefined,
-    placeholderData: keepPreviousData,
-    staleTime: THUMB_SAFE_STALE_MS,
-    enabled: !filters.event && !(filters.near && saved.isLoading),
+  const query = useListPhotosInfinite(params, {
+    query: {
+      initialPageParam: undefined,
+      getNextPageParam: (last) => last.nextCursor ?? undefined,
+      placeholderData: keepPreviousData,
+      staleTime: THUMB_SAFE_STALE_MS,
+      enabled: !filters.event && !(filters.near && saved.isLoading),
+    },
   });
 
   // The photo API has no notion of events, so an event's set is the link map's ids, fetched whole.

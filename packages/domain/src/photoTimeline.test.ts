@@ -43,6 +43,7 @@ describe('wholeSpan', () => {
     expect(wholeSpan('2024-02-01', '2024-02-28')).toBeNull();
     expect(wholeSpan('2024-08-03', '2024-08-03')).toBeNull();
     expect(wholeSpan('', '')).toBeNull();
+    expect(wholeSpan('2024-13-01', '2024-13-31')).toBeNull();
   });
 });
 
