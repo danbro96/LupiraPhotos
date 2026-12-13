@@ -18,7 +18,7 @@
     "@danbro96/lupira-domain-links": "0.3.0",
     "@danbro96/lupira-domain-photos": "0.2.0",
     "@danbro96/lupira-domain-places": "0.3.0",
-    "@danbro96/lupira-http": "0.3.0",
+    "@danbro96/lupira-http": "0.3.2",
     "@danbro96/lupira-tokens-core": "0.3.0",
     "@danbro96/lupira-web-mui": "0.3.0",
     "@danbro96/lupira-web-session": "0.2.1",
