@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@danbro96/lupira-http/apiError';
-import { getGetPlaceQueryKey, lookupPlaces, useForwardGeocode, useListSavedPlaces, useSuggestPlaces } from '@lupira/photos-api/query/geo';
+import { getSuggestPlacesQueryKey, lookupPlaces, useForwardGeocode, useListSavedPlaces, useSuggestPlaces } from '@lupira/photos-api/query/geo';
 import type { PlaceDto, SavedPlaceDto } from '@lupira/photos-api/models';
 import { targetFromGeocode, targetFromPlace, targetFromSaved, targetFromSuggestion, type PlaceTarget } from '@lupira/photos-domain/placeTarget';
 import { ADDRESS_SEARCH_LIMIT, MIN_PLACE_QUERY, PLACE_SEARCH_DEBOUNCE_MS, PLACE_SUGGEST_LIMIT } from '@danbro96/lupira-domain-places/placeCandidates';
@@ -25,7 +25,7 @@ export function useSavedPlaces() {
 
 function usePlaceLookup(ids: readonly string[]) {
   return useQuery({
-    queryKey: [...getGetPlaceQueryKey('').slice(0, 2), 'lookup', ids],
+    queryKey: [...getSuggestPlacesQueryKey().slice(0, 2), 'lookup', ids],
     queryFn: async ({ signal }) =>
       (await Promise.all(chunk(ids, PLACE_LOOKUP_MAX).map((part) => lookupPlaces({ ids: part }, { signal })))).flat(),
     enabled: ids.length > 0,

@@ -30,7 +30,6 @@ import type {
   ForwardGeocodeParams,
   GeocodeResultDto,
   LookupPlacesRequest,
-  PlaceDto,
   PlaceLookupItemDto,
   PlaceSuggestionDto,
   ProblemDetails,
@@ -187,106 +186,6 @@ export function useSuggestPlaces<TData = Awaited<ReturnType<typeof suggestPlaces
 
 
 
-export const getGetPlaceUrl = (id: string,) => {
-
-
-
-
-  return `/geo-api/places/${id}`
-}
-
-/**
- * @summary A single place with its aliases, external ids, and containment chain (outermost→innermost). Follows merge redirects.
- */
-export const getPlace = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<PlaceDto> => {
-
-  return apiRequest<PlaceDto>(getGetPlaceUrl(id),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetPlaceQueryKey = (id: string,) => {
-    return [
-    'geo-api','places',id
-    ] as const;
-    }
-
-
-export const getGetPlaceQueryOptions = <TData = Awaited<ReturnType<typeof getPlace>>, TError = ProblemDetails>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlace>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPlaceQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlace>>> = ({ signal }) => getPlace(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetPlaceQueryResult = NonNullable<Awaited<ReturnType<typeof getPlace>>>
-export type GetPlaceQueryError = ProblemDetails
-
-
-/** @summary A single place with its aliases, external ids, and containment chain (outermost→innermost). Follows merge redirects. */
-export function useGetPlace<TData = Awaited<ReturnType<typeof getPlace>>, TError = ProblemDetails>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlace>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPlace>>,
-          TError,
-          Awaited<ReturnType<typeof getPlace>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary A single place with its aliases, external ids, and containment chain (outermost→innermost). Follows merge redirects. */
-export function useGetPlace<TData = Awaited<ReturnType<typeof getPlace>>, TError = ProblemDetails>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlace>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getPlace>>,
-          TError,
-          Awaited<ReturnType<typeof getPlace>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary A single place with its aliases, external ids, and containment chain (outermost→innermost). Follows merge redirects. */
-export function useGetPlace<TData = Awaited<ReturnType<typeof getPlace>>, TError = ProblemDetails>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlace>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary A single place with its aliases, external ids, and containment chain (outermost→innermost). Follows merge redirects. */
-export function useGetPlace<TData = Awaited<ReturnType<typeof getPlace>>, TError = ProblemDetails>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlace>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetPlaceQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
 export const getLookupPlacesUrl = () => {
 
 
@@ -337,7 +236,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   const onSuccess = (data: Awaited<ReturnType<typeof lookupPlaces>>, variables: LookupPlacesMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
         if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getSuggestPlacesQueryKey(), ['geo-api','places'], getForwardGeocodeQueryKey(), getListSavedPlacesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
+        queryClient.invalidateQueries({ predicate: (query) => [getSuggestPlacesQueryKey(), getForwardGeocodeQueryKey(), getListSavedPlacesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
         }
         mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
       };

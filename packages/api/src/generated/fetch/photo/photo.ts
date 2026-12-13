@@ -15,8 +15,7 @@ import type {
   PhotoPlaceCount,
   PhotoStats,
   RelocatePhotosRequest,
-  RelocatePhotosResponse,
-  SetPhotoLocationRequest
+  RelocatePhotosResponse
 } from '../../models';
 
 import { apiRequest } from '@danbro96/lupira-http/transport';
@@ -306,28 +305,6 @@ export const deletePhoto = async (id: string, options?: Parameters<typeof apiReq
     method: 'DELETE'
 
 
-  }
-);}
-
-
-export const getSetPhotoLocationUrl = (id: string,) => {
-
-
-
-
-  return `/photo-api/photos/${id}/location`
-}
-
-/**
- * @summary Hand-set the location; outranks the file's own GPS and survives reprocessing.
- */
-export const setPhotoLocation = async (id: string,
-    setPhotoLocationRequest: SetPhotoLocationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PhotoAssetDto> => {
-
-  return apiRequest<PhotoAssetDto>(getSetPhotoLocationUrl(id),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', setPhotoLocationRequest, options?.headers)
   }
 );}
 

@@ -17,7 +17,6 @@
       "GET /geocode/forward",
       "GET /me/places",
       "GET /places/suggest",
-      "GET /places/{id}",
       "POST /places/lookup"
     ],
     "photo-api": [
@@ -34,8 +33,7 @@
       "POST /photos/{id}/complete",
       "POST /photos/{id}/reprocess",
       "POST /photos/{id}/restore",
-      "POST /photos/{id}/trash",
-      "PUT /photos/{id}/location"
+      "POST /photos/{id}/trash"
     ]
   }
 }

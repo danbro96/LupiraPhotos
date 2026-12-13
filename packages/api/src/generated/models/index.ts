@@ -84,7 +84,6 @@ export * from './relocatePhotosRequest';
 export * from './relocatePhotosResponse';
 export * from './savedPlaceDto';
 export * from './searchItemsParams';
-export * from './setPhotoLocationRequest';
 export * from './suggestionType';
 export * from './suggestPlacesParams';
 export * from './takenAtSource';

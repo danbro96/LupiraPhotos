@@ -8,7 +8,6 @@ import type {
   ForwardGeocodeParams,
   GeocodeResultDto,
   LookupPlacesRequest,
-  PlaceDto,
   PlaceLookupItemDto,
   PlaceSuggestionDto,
   SavedPlaceDto,
@@ -58,29 +57,6 @@ export const getSuggestPlacesUrl = (params: SuggestPlacesParams,) => {
 export const suggestPlaces = async (params: SuggestPlacesParams, options?: Parameters<typeof apiRequest>[1]): Promise<PlaceSuggestionDto[]> => {
 
   return apiRequest<PlaceSuggestionDto[]>(getSuggestPlacesUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-export const getGetPlaceUrl = (id: string,) => {
-
-
-
-
-  return `/geo-api/places/${id}`
-}
-
-/**
- * @summary A single place with its aliases, external ids, and containment chain (outermost→innermost). Follows merge redirects.
- */
-export const getPlace = async (id: string, options?: Parameters<typeof apiRequest>[1]): Promise<PlaceDto> => {
-
-  return apiRequest<PlaceDto>(getGetPlaceUrl(id),
   {
     ...options,
     method: 'GET'

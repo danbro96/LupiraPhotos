@@ -38,7 +38,7 @@ public class BearerPassThroughTests(BffTestFactory factory) : IClassFixture<BffT
 
     [Theory]
     [InlineData("GET", "/geo-api/me/places", "/me/places")]
-    [InlineData("PUT", "/photo-api/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location", "/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location")]
+    [InlineData("DELETE", "/photo-api/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location", "/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location")]
     public async Task Geo_and_location_calls_arrive_prefix_stripped_with_the_bearer(string method, string path, string upstreamPath)
     {
         var client = Client();

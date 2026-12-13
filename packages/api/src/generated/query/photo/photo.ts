@@ -38,8 +38,7 @@ import type {
   PhotoStats,
   ProblemDetails,
   RelocatePhotosRequest,
-  RelocatePhotosResponse,
-  SetPhotoLocationRequest
+  RelocatePhotosResponse
 } from '../../models';
 
 import {
@@ -1040,84 +1039,6 @@ export const useDeletePhoto = <TError = ProblemDetails,
       > => {
       const backupQueryClient = useQueryClient();
       return useMutation(getDeletePhotoMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
-    }
-    export const getSetPhotoLocationUrl = (id: string,) => {
-
-
-
-
-  return `/photo-api/photos/${id}/location`
-}
-
-/**
- * @summary Hand-set the location; outranks the file's own GPS and survives reprocessing.
- */
-export const setPhotoLocation = async (id: string,
-    setPhotoLocationRequest: SetPhotoLocationRequest, options?: Parameters<typeof apiRequest>[1]): Promise<PhotoAssetDto> => {
-
-  return apiRequest<PhotoAssetDto>(getSetPhotoLocationUrl(id),
-  {
-    ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(setPhotoLocationRequest)
-  }
-);}
-
-
-
-
-
-export const getSetPhotoLocationMutationKey = () => ['setPhotoLocation'] as const;
-
-export const getSetPhotoLocationMutationOptions = <TError = ProblemDetails,
-    TContext = unknown>(queryClient: QueryClient, options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext> => {
-
-const mutationKey = getSetPhotoLocationMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setPhotoLocation>>, SetPhotoLocationMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  setPhotoLocation(id,data,requestOptions)
-        }
-
-  const onSuccess = (data: Awaited<ReturnType<typeof setPhotoLocation>>, variables: SetPhotoLocationMutationVariables, onMutateResult: TContext, context: MutationFunctionContext) => {
-        if (!options?.skipInvalidation) {
-        queryClient.invalidateQueries({ predicate: (query) => [getListPhotosQueryKey(), getGetPhotoStatsQueryKey(), getListPhotoPlacesQueryKey(), ['photo-api','photos'], getListRelationEdgesQueryKey()].some((queryKey) => matchQuery({ queryKey }, query)) });
-        }
-        mutationOptions?.onSuccess?.(data, variables, onMutateResult, context);
-      };
-
-
-
-
-  return  { ...mutationOptions, mutationFn, onSuccess }}
-
-    export type SetPhotoLocationMutationResult = NonNullable<Awaited<ReturnType<typeof setPhotoLocation>>>
-    export type SetPhotoLocationMutationBody = SetPhotoLocationRequest
-    export type SetPhotoLocationMutationError = ProblemDetails
-    export type SetPhotoLocationMutationVariables = {id: string;data: SetPhotoLocationRequest}
-
-    /** @summary Hand-set the location; outranks the file's own GPS and survives reprocessing. */
-export const useSetPhotoLocation = <TError = ProblemDetails,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setPhotoLocation>>, TError,SetPhotoLocationMutationVariables, TContext>, skipInvalidation?: boolean, request?: SecondParameter<typeof apiRequest>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof setPhotoLocation>>,
-        TError,
-        SetPhotoLocationMutationVariables,
-        TContext
-      > => {
-      const backupQueryClient = useQueryClient();
-      return useMutation(getSetPhotoLocationMutationOptions(queryClient ?? backupQueryClient, options), queryClient);
     }
     export const getClearPhotoLocationUrl = (id: string,) => {
 

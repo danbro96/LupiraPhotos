@@ -38,10 +38,8 @@ public class AllowlistTests(BffTestFactory factory) : IClassFixture<BffTestFacto
     [Theory]
     [InlineData("GET", "/geo-api/places/suggest?q=ab", "/places/suggest")]
     [InlineData("GET", "/geo-api/geocode/forward?q=ab", "/geocode/forward")]
-    [InlineData("GET", "/geo-api/places/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11", "/places/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11")]
     [InlineData("POST", "/geo-api/places/lookup", "/places/lookup")]
     [InlineData("GET", "/geo-api/me/places", "/me/places")]
-    [InlineData("PUT", "/photo-api/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location", "/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location")]
     [InlineData("DELETE", "/photo-api/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location", "/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location")]
     [InlineData("POST", "/photo-api/photos/relocate", "/photos/relocate")]
     public async Task Exposed_geo_and_location_operations_reach_the_upstream(string method, string path, string upstreamPath)
@@ -63,6 +61,8 @@ public class AllowlistTests(BffTestFactory factory) : IClassFixture<BffTestFacto
     [InlineData("GET", "/geo-api/places/duplicates", "/places/duplicates")]
     [InlineData("POST", "/photo-api/photos/gps-sweep", "/photos/gps-sweep")]
     [InlineData("GET", "/photo-api/photos/density", "/photos/density")]
+    [InlineData("GET", "/geo-api/places/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11", "/places/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11")]
+    [InlineData("PUT", "/photo-api/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location", "/photos/0b3f3a50-6f2f-4a8e-9a53-8f3a3f1d2c11/location")]
     public async Task Unexposed_geo_and_photo_operations_are_404_and_never_forwarded(string method, string path, string upstreamPath)
     {
         var client = Client();
